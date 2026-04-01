@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="GB2312" ?>
+<Resume>
+<GeneralInfo>
+    <name>Anna</name>
+    <birthday>2002/10/1</birthday>
+    <address>北京</address>
+    <phoneList>
+        <HomePhoneNumber>123</HomePhoneNumber>
+        <CompanyPhoneNumber>456</CompanyPhoneNumber>
+        <CellPhoneNumber>789</CellPhoneNumber>
+    </phoneList>
+
+</GeneralInfo>
+<WorkingInfo>
+    <job>
+    <CompanyName>美团</CompanyName>
+    <Title>外卖员</Title>
+    <Description>送外卖</Description>
+    </job>
+    <job>
+        <CompanyName>饿了么</CompanyName>
+        <Title>实习生</Title>
+        <Description>实习</Description>
+    </job>
+</WorkingInfo>
+</Resume>

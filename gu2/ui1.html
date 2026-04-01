@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Integrated Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+
+        /* === 侧边栏样式 (Sidebar) === */
+        .sidebar {
+            width: 280px; height: 100vh; position: fixed; top: 0; left: 0;
+            background-color: #212529; color: white; overflow-y: auto; z-index: 1000;
+            padding-bottom: 50px;
+        }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #495057; border-radius: 3px; }
+
+        .sidebar-brand {
+            padding: 20px; font-size: 1.4rem; font-weight: bold; color: #ffc107; /* SRU Gold */
+            text-decoration: none; display: block; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* 菜单项 */
+        .nav-link {
+            color: rgba(255,255,255,0.75); padding: 12px 20px;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-link:hover, .nav-link.active { color: #fff; background-color: rgba(255,255,255,0.1); border-left: 4px solid #ffc107; }
+        .nav-link i.icon-left { width: 25px; margin-right: 10px; }
+
+        /* 子菜单 */
+        .submenu { list-style: none; padding: 0; background-color: #1a1d20; }
+        .submenu .nav-link { padding-left: 55px; font-size: 0.9rem; border-left: 3px solid transparent; }
+        .submenu .nav-link:hover { border-left-color: #0d6efd; background-color: #2c3034; }
+
+        /* === 主内容区域 === */
+        .main-content { margin-left: 280px; padding: 30px; transition: all 0.3s; }
+
+        /* 顶部 Header */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+        /* 工具栏 (Search + Add) */
+        .toolbar-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
+
+        /* 表格样式 */
+        .table-card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
+        .table thead th { background: #f8f9fa; color: #495057; border-bottom: 2px solid #dee2e6; font-size: 0.9rem; text-transform: uppercase;}
+        .table tbody td { vertical-align: middle; }
+
+        /* 状态与角色徽章 */
+        .badge-role { font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; }
+        .badge-junior { background-color: #e3f2fd; color: #0d47a1; border: 1px solid #bbdefb; }
+        .badge-senior { background-color: #f3e5f5; color: #4a148c; border: 1px solid #e1bee7; }
+
+        /* 隐藏类 */
+        .d-none-custom { display: none !important; }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <a href="#" class="sidebar-brand" onclick="loadPage('Dashboard')">
+        <i class="bi bi-trophy-fill me-2"></i>Simply Rugby
+    </a>
+
+    <ul class="nav flex-column mt-2">
+        <li class="nav-item">
+            <a class="nav-link active" onclick="loadPage('Dashboard')">
+                <span><i class="bi bi-speedometer2 icon-left"></i>Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuMembers">
+                <span><i class="bi bi-people icon-left"></i>Membership Mgmt</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuMembers">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Members_List')">Member Directory</a></li>
+                    <li><a class="nav-link" onclick="loadPage('Members_Approval')">Registration Approval</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuProfiles">
+                <span><i class="bi bi-person-vcard icon-left"></i>Player Profiles</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuProfiles">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Profiles_View')">View Profiles</a></li>
+                    <li><a class="nav-link" onclick="loadPage('Profiles_Medical')">Physical & Medical</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuSkills">
+                <span><i class="bi bi-lightning-charge icon-left"></i>Skill Assessment</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuSkills">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Skills_Manage')">Manage Skills</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuTeams">
+                <span><i class="bi bi-diagram-3 icon-left"></i>Team Mgmt</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuTeams">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Teams_Structure')">Squad Structure</a></li>
+                    <li><a class="nav-link" onclick="loadPage('Teams_Roster')">Team Rosters</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuGames">
+                <span><i class="bi bi-calendar-week icon-left"></i>Game Mgmt</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuGames">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Games_Fixtures')">Fixtures & Cancel</a></li>
+                    <li><a class="nav-link" onclick="loadPage('Games_Results')">Game Results</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuTraining">
+                <span><i class="bi bi-stopwatch icon-left"></i>Training Mgmt</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse" id="menuTraining">
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="loadPage('Training_Sessions')">Manage Sessions</a></li>
+                    <li><a class="nav-link" onclick="loadPage('Training_Attendance')">Attendance Log</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" onclick="loadPage('Notifications')">
+                <span><i class="bi bi-bell icon-left"></i>Notifications</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <div>
+            <h3 class="fw-bold text-dark m-0" id="pageTitle">Dashboard</h3>
+            <div class="text-muted small" id="pageDesc">Welcome to the Simply Rugby Administration System.</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="dropdown">
+                <button class="btn btn-light border position-relative" type="button">
+                    <i class="bi bi-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle"></span>
+                </button>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width:35px; height:35px;">A</div>
+                <div class="d-flex flex-column">
+                    <span class="fw-bold small">Admin User</span>
+                    <span class="text-muted" style="font-size: 0.7rem;">Membership Admin</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar-card d-flex justify-content-between align-items-center" id="actionToolbar">
+        <div class="d-flex gap-2">
+            <div class="input-group" style="width: 350px;">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control border-start-0 bg-light" placeholder="Search by SRU ID, Name...">
+            </div>
+            <select class="form-select w-auto d-none" id="filterSelect">
+                <option>Filter by...</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" id="addBtn">
+            <i class="bi bi-plus-lg me-1"></i> <span id="addBtnText">Add New Item</span>
+        </button>
+    </div>
+
+    <div class="table-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="dynamicTable">
+                <thead class="bg-light">
+                <tr id="tableHeader">
+                </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between p-3 border-top align-items-center">
+            <small class="text-muted">Displaying records...</small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled"><a class="page-link" href="#">Prev</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    /**
+     * Simply Rugby System Data Configuration
+     * Based on Requirements Document (CHENKUN RequirementAnalysis.docx)
+     * Implements FR-01 to FR-09
+     */
+    const pages = {
+        // === Dashboard ===
+        'Dashboard': {
+            title: 'Club Overview',
+            desc: 'System summary, alerts, and pending tasks.',
+            btnText: '', // No Add button on dashboard
+            headers: ['Alert / Activity', 'Date', 'Related To', 'Status', 'Action'],
+            rows: [
+                ['Junior Registration Request', 'Today', 'Tom Holland (U16)', '<span class="badge bg-warning text-dark">Pending</span>', 'Review'],
+                ['Match Cancellation', '2025-05-15', 'Fixture vs Tigers', '<span class="badge bg-danger">Cancelled</span>', 'View'],
+                ['Training Attendance Logged', 'Yesterday', 'Senior 1st XV', '<span class="badge bg-success">Complete</span>', 'View']
+            ]
+        },
+
+        // === FR-03: Membership Management ===
+        'Members_List': {
+            title: 'Member Directory',
+            desc: 'Manage all Junior, Senior, and Non-Playing members.',
+            btnText: 'Register Member',
+            headers: ['SRU ID', 'Name', 'Category', 'Guardian (Junior)', 'Status', 'Actions'],
+            rows: [
+                ['SRU-1024', 'James Miller', '<span class="badge badge-junior">Junior Player</span>', 'Mr. Miller', 'Active', 'Edit | Delete'],
+                ['SRU-8821', 'Eric Chen', '<span class="badge badge-senior">Senior Player</span>', '-', 'Active', 'Edit | Delete'],
+                ['SRU-9900', 'Sarah Connor', '<span class="badge bg-secondary">Coach</span>', '-', 'Active', 'Edit | Delete']
+            ]
+        },
+        'Members_Approval': {
+            title: 'Registration Approvals',
+            desc: 'Approve new accounts and verify Guardian Consent for Juniors.',
+            btnText: '',
+            headers: ['App ID', 'Applicant', 'Category', 'Guardian Consent', 'Status', 'Actions'],
+            rows: [
+                ['APP-001', 'Tom Holland', 'Junior Player', '<i class="bi bi-check-circle-fill text-success"></i> Signed', 'Pending', '<button class="btn btn-sm btn-success">Approve</button> <button class="btn btn-sm btn-outline-danger">Reject</button>'],
+                ['APP-002', 'Chris Evans', 'Senior Player', 'N/A', 'Pending', '<button class="btn btn-sm btn-success">Approve</button>']
+            ]
+        },
+
+        // === FR-04: Player Profiles ===
+        'Profiles_View': {
+            title: 'Player Profiles',
+            desc: 'View standard profile data (Position, Height, Weight).',
+            btnText: 'Update Profile',
+            headers: ['SRU ID', 'Player Name', 'Squad', 'Position', 'Height / Weight', 'Actions'],
+            rows: [
+                ['SRU-1024', 'James Miller', 'U16 Junior', 'Fly-half', '175cm / 70kg', 'View Full'],
+                ['SRU-8821', 'Eric Chen', 'Senior 1st XV', 'Winger', '180cm / 85kg', 'View Full']
+            ]
+        },
+        'Profiles_Medical': {
+            title: 'Physical & Medical Info',
+            desc: 'Confidential medical data and physical condition updates.',
+            btnText: 'Update Condition',
+            headers: ['Player', 'Emergency Contact', 'Medical Conditions', 'Doctor', 'Last Checkup', 'Actions'],
+            rows: [
+                ['James Miller', '07700900123 (Father)', 'Asthma', 'Dr. Smith', '2025-01-10', 'Update'],
+                ['Eric Chen', '07700900456 (Wife)', 'None', 'Dr. Watson', '2024-11-05', 'Update']
+            ]
+        },
+
+        // === FR-05: Skill Assessment ===
+        'Skills_Manage': {
+            title: 'Skill Assessment',
+            desc: 'Coach: Record and view player skill ratings (1-5) and comments.',
+            btnText: 'Record Assessment',
+            headers: ['Date', 'Player', 'Skill Category', 'Score (1-5)', 'Coach Comment', 'Assessor', 'Actions'],
+            rows: [
+                ['2025-10-12', 'James Miller', 'Passing', '<span class="badge bg-success">4/5</span>', 'Good accuracy', 'Coach Mike', 'Edit'],
+                ['2025-10-12', 'James Miller', 'Tackling', '<span class="badge bg-warning text-dark">3/5</span>', 'Technique needs work', 'Coach Mike', 'Edit'],
+                ['2025-09-01', 'Eric Chen', 'Kicking', '<span class="badge bg-success">5/5</span>', 'Excellent range', 'Coach Sarah', 'Edit']
+            ]
+        },
+
+        // === FR-08: Team Management ===
+        'Teams_Structure': {
+            title: 'Squad Structure',
+            desc: 'Manage squads, age groups, and assign head coaches.',
+            btnText: 'New Squad',
+            headers: ['Squad Name', 'Age Category', 'Head Coach', 'Size / Capacity', 'Actions'],
+            rows: [
+                ['U16 Junior A', '<span class="badge badge-junior">Junior (U16)</span>', 'Coach Mike', '22 / 25', 'Manage'],
+                ['Senior 1st XV', '<span class="badge badge-senior">Senior (Adult)</span>', 'Coach Sarah', '28 / 30', 'Manage']
+            ]
+        },
+        'Teams_Roster': {
+            title: 'Team Rosters',
+            desc: 'Assign or remove players from squads.',
+            btnText: 'Add Player to Squad',
+            headers: ['Player', 'Current Squad', 'Position', 'Consent Status', 'Actions'],
+            rows: [
+                ['James Miller', 'U16 Junior A', 'Fly-half', '<span class="text-success">Verified</span>', 'Remove | Transfer'],
+                ['David Smith', 'U16 Junior A', 'Prop', '<span class="text-success">Verified</span>', 'Remove | Transfer']
+            ]
+        },
+
+        // === FR-07: Game Management ===
+        'Games_Fixtures': {
+            title: 'Fixture Management',
+            desc: 'Chairman: Arrange games or Cancel fixtures.',
+            btnText: 'Create Fixture',
+            headers: ['Date', 'Opponent', 'Venue', 'Status', 'Actions'],
+            rows: [
+                ['2025-04-14', 'Tigers RFC', 'Home (Olympic)', '<span class="badge bg-success">Scheduled</span>', 'Edit | <span class="text-danger" style="cursor:pointer">Cancel</span>'],
+                ['2025-05-10', 'Sharks RFC', 'Away (Riverside)', '<span class="badge bg-warning text-dark">Tentative</span>', 'Edit | Cancel']
+            ]
+        },
+        'Games_Results': {
+            title: 'Match Results',
+            desc: 'Coach: Record match scores and performance notes.',
+            btnText: 'Log Result',
+            headers: ['Date', 'Match', 'Score (Us - Them)', 'Result', 'Actions'],
+            rows: [
+                ['2025-03-01', 'vs Bears RFC', '24 - 10', '<span class="badge bg-success">Win</span>', 'View Details'],
+                ['2025-02-15', 'vs Lions RFC', '12 - 15', '<span class="badge bg-danger">Loss</span>', 'View Details']
+            ]
+        },
+
+        // === FR-06: Training Management ===
+        'Training_Sessions': {
+            title: 'Training Schedule',
+            desc: 'Manage training times, locations, and cancellations.',
+            btnText: 'Schedule Session',
+            headers: ['Date', 'Time', 'Squad', 'Location', 'Coach', 'Actions'],
+            rows: [
+                ['Mon 15 May', '18:00 - 20:00', 'U16 Junior', 'Pitch A', 'Coach Mike', 'Edit | Cancel'],
+                ['Wed 17 May', '19:00 - 21:00', 'Senior 1st XV', 'Pitch B', 'Coach Sarah', 'Edit | Cancel']
+            ]
+        },
+        'Training_Attendance': {
+            title: 'Attendance Logs',
+            desc: 'Coach: View who attended training sessions.',
+            btnText: 'Log Attendance',
+            headers: ['Date', 'Squad', 'Present', 'Absent', 'Log Status', 'Actions'],
+            rows: [
+                ['Mon 15 May', 'U16 Junior', '18', '4', 'Recorded', 'View List'],
+                ['Wed 17 May', 'Senior 1st XV', '22', '3', 'Recorded', 'View List']
+            ]
+        },
+
+        // === FR-09: Notifications ===
+        'Notifications': {
+            title: 'Notifications Center',
+            desc: 'Send alerts to members (e.g. cancellations). View sent history.',
+            btnText: 'Compose Alert',
+            headers: ['Date', 'Priority', 'Subject', 'Target Audience', 'Sender', 'Actions'],
+            rows: [
+                ['2025-05-15', '<span class="badge bg-danger">Urgent</span>', 'Match Cancelled', 'U16 Squad', 'Chairman', 'View'],
+                ['2025-05-10', '<span class="badge bg-info text-dark">Info</span>', 'End of Season BBQ', 'All Members', 'Admin', 'View']
+            ]
+        }
+    };
+
+    // 页面加载逻辑 (Page Loader)
+    function loadPage(pageKey) {
+        const config = pages[pageKey] || pages['Dashboard'];
+
+        // 1. Update Header Info
+        document.getElementById('pageTitle').innerText = config.title;
+        document.getElementById('pageDesc').innerText = config.desc;
+
+        // 2. Handle Add Button visibility
+        const addBtn = document.getElementById('addBtn');
+        if (config.btnText) {
+            addBtn.classList.remove('d-none');
+            document.getElementById('addBtnText').innerText = config.btnText;
+        } else {
+            addBtn.classList.add('d-none');
+        }
+
+        // 3. Generate Table Header (Auto-Add 'No.' column)
+        const thead = document.getElementById('tableHeader');
+        let headerHTML = '<th style="width: 50px;">No.</th>';
+        config.headers.forEach(h => headerHTML += `<th>${h}</th>`);
+        thead.innerHTML = headerHTML;
+
+        // 4. Generate Table Body (Auto-Generate Row Index)
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        config.rows.forEach((row, rowIndex) => {
+            let rowHTML = '<tr>';
+            // Index Column
+            rowHTML += `<td class="fw-bold text-secondary">${rowIndex + 1}</td>`;
+
+            // Data Columns
+            row.forEach((cell, index) => {
+                // Formatting for the last column (Actions) - adding icons automatically if text matches
+                if (index === row.length - 1 && !cell.includes('<button') && !cell.includes('badge')) {
+                    // Default Action Buttons based on text content
+                    let actions = `<div class="d-flex gap-1 justify-content-end">`;
+                    if(cell.includes('View') || cell.includes('Check')) actions += `<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></button>`;
+                    if(cell.includes('Edit') || cell.includes('Update') || cell.includes('Manage')) actions += `<button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>`;
+                    if(cell.includes('Delete') || cell.includes('Remove')) actions += `<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>`;
+                    if(cell.includes('Cancel')) actions += `<button class="btn btn-sm btn-outline-danger" title="Cancel Event"><i class="bi bi-x-circle"></i></button>`;
+                    actions += `</div>`;
+
+                    // If no keywords matched, just show text, otherwise show icons
+                    if(actions === `<div class="d-flex gap-1 justify-content-end"></div>`) {
+                        rowHTML += `<td class="text-end">${cell}</td>`;
+                    } else {
+                        rowHTML += `<td class="text-end">${actions}</td>`;
+                    }
+                } else {
+                    rowHTML += `<td>${cell}</td>`;
+                }
+            });
+            rowHTML += '</tr>';
+            tbody.innerHTML += rowHTML;
+        });
+
+        // 5. Update Sidebar Active State
+        document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+        // Find the link that triggered this (simulated)
+        // In a real app, we'd pass 'this' or use ID matching
+    }
+
+    // Initialize with Dashboard
+    loadPage('Dashboard');
+
+</script>
+
+</body>
+</html>

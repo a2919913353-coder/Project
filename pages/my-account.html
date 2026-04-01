@@ -1,0 +1,450 @@
+<style>
+    .account-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    .account-card-header {
+        background-color: #1b4332;
+        color: #b7e4c7;
+        border-radius: 12px 12px 0 0 !important;
+        font-weight: 600;
+        padding: 15px 20px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9rem;
+        margin-top: 10px;
+    }
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1b4332;
+        border-bottom: 2px solid #52b788;
+        padding-bottom: 5px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="container-fluid mt-3 mb-5">
+    <div class="card account-card">
+        <div class="card-header account-card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>My Profile</h5>
+            <span id="userRoleBadge" class="badge bg-success fs-6">Loading...</span>
+        </div>
+        <div class="card-body px-4 py-4">
+            <form id="myAccountForm">
+                <input type="hidden" id="myId">
+                <input type="hidden" id="myCategory">
+
+                <h6 class="section-title">Basic Information</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Email (Login ID)</label>
+                        <input type="email" class="form-control bg-light" id="myEmail" readonly title="Email cannot be changed">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">SRU Number</label>
+                        <input type="text" class="form-control" id="mySruNumber">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">First Name (Forename)</label>
+                        <input type="text" class="form-control" id="myForeName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name (Surname)</label>
+                        <input type="text" class="form-control" id="mySurName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control" id="myBirth">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mobile Phone</label>
+                        <input type="text" class="form-control" id="myMobilePhone">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Home Telephone</label>
+                        <input type="text" class="form-control" id="myTelephone">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Postcode</label>
+                        <input type="text" class="form-control" id="myPostcode">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" id="myAddress" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div id="playerPositionSection" style="display: none;">
+                    <div class="section-title">Player Details</div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Position</label>
+                            <input type="text"
+                                   class="form-control bg-light"
+                                   id="myPosition"
+                                   readonly
+                                   title="Position can only be updated by Coach in Member Management">
+                            <small class="text-muted">Position is view-only here. Only Coach can update it in Member Management.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="juniorExtraSection" style="display: none;">
+                    <h6 class="section-title">Guardian 1 Information</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" id="myGuard1Name">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Relationship</label>
+                            <input type="text" class="form-control" id="myGuard1Relationship">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Telephone</label>
+                            <input type="text" class="form-control" id="myGuard1Telephone">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="myGuard1Address">
+                        </div>
+                    </div>
+
+                    <h6 class="section-title">Guardian 2 Information (Optional)</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" id="myGuard2Name">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Relationship</label>
+                            <input type="text" class="form-control" id="myGuard2Relationship">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Telephone</label>
+                            <input type="text" class="form-control" id="myGuard2Telephone">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="myGuard2Address">
+                        </div>
+                    </div>
+
+                    <h6 class="section-title">Doctor Information</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Doctor Name</label>
+                            <input type="text" class="form-control" id="myDoctorName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Telephone</label>
+                            <input type="text" class="form-control" id="myDoctorTelephone">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="myDoctorAddress">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Health Issues / Allergies</label>
+                            <textarea class="form-control" id="myJuniorHealthIssue" rows="3"
+                                      placeholder="Please enter any health issues, allergies, medical notes, or leave blank if none."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Consent Signed</label>
+                            <input type="text" class="form-control bg-light" id="myConsentSignedText" readonly>
+                            <small class="text-muted">This is read-only. Only Admin can confirm consent in Member Management.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="seniorExtraSection" style="display: none;">
+                    <h6 class="section-title">Senior Contact Information</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Next of Kin Name</label>
+                            <input type="text" class="form-control" id="myKinName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Next of Kin Telephone</label>
+                            <input type="text" class="form-control" id="myKinTelephone">
+                        </div>
+                    </div>
+
+                    <h6 class="section-title">Medical Information</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Doctor Name</label>
+                            <input type="text" class="form-control" id="mySeniorDoctorName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Doctor Telephone</label>
+                            <input type="text" class="form-control" id="mySeniorDoctorTelephone">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Doctor Address</label>
+                            <input type="text" class="form-control" id="mySeniorDoctorAddress">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Health Issues / Allergies</label>
+                            <textarea class="form-control" id="mySeniorHealthIssue" rows="3"
+                                      placeholder="Please enter any health issues, allergies, medical notes, or leave blank if none."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-end">
+                    <button type="button" class="btn btn-outline-secondary me-2" id="resetAccountBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                    <button type="button" class="btn btn-success px-5" id="saveAccountBtn">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function getAuthHeaders(xhr) {
+            let key = typeof TOKEN_KEY !== 'undefined' ? TOKEN_KEY : 'token';
+            let token = localStorage.getItem(key)
+                || localStorage.getItem('simply_rugby_token')
+                || sessionStorage.getItem(key)
+                || sessionStorage.getItem('simply_rugby_token');
+
+            if (token) {
+                xhr.setRequestHeader('token', token);
+                xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            } else {
+                console.error("⚠️ No token found in local/session storage.");
+            }
+        }
+
+        function normalizeCategory(category) {
+            return (category || '').trim().toUpperCase();
+        }
+
+        function isJuniorPlayer(category) {
+            return normalizeCategory(category) === 'JUNIOR PLAYER';
+        }
+
+        function isSeniorPlayer(category) {
+            return normalizeCategory(category) === 'SENIOR PLAYER';
+        }
+
+        function isPlayer(category) {
+            return isJuniorPlayer(category) || isSeniorPlayer(category);
+        }
+
+        function isJunior(category) {
+            return isJuniorPlayer(category);
+        }
+
+        function isSenior(category) {
+            return isSeniorPlayer(category);
+        }
+
+        function clearJuniorSection() {
+            $('#myGuard1Name').val('');
+            $('#myGuard1Relationship').val('');
+            $('#myGuard1Telephone').val('');
+            $('#myGuard1Address').val('');
+            $('#myGuard2Name').val('');
+            $('#myGuard2Relationship').val('');
+            $('#myGuard2Telephone').val('');
+            $('#myGuard2Address').val('');
+            $('#myDoctorName').val('');
+            $('#myDoctorTelephone').val('');
+            $('#myDoctorAddress').val('');
+            $('#myJuniorHealthIssue').val('');
+            $('#myConsentSignedText').val('');
+        }
+
+        function clearSeniorSection() {
+            $('#myKinName').val('');
+            $('#myKinTelephone').val('');
+            $('#mySeniorDoctorName').val('');
+            $('#mySeniorDoctorTelephone').val('');
+            $('#mySeniorDoctorAddress').val('');
+            $('#mySeniorHealthIssue').val('');
+        }
+
+        function formatConsentText(value) {
+            return value === true ? 'Signed' : 'Not Signed';
+        }
+
+        function loadMyProfile() {
+            let baseUrl = typeof API_BASE !== 'undefined' ? API_BASE : '';
+
+            $.ajax({
+                url: baseUrl + '/member/getMemberInfo',
+                type: 'GET',
+                beforeSend: getAuthHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0) {
+                        fillForm(res.data);
+                    } else {
+                        alert('Failed to load profile: ' + (res.msg || res.message || 'Unknown error'));
+                    }
+                },
+                error: function (xhr) {
+                    console.error("Load profile failed:", xhr);
+                    alert('Network error while loading profile.');
+                }
+            });
+        }
+
+        function fillForm(data) {
+            if (!data) return;
+
+            $('#myId').val(data.id || '');
+            $('#myCategory').val(data.category || '');
+            $('#userRoleBadge').text(data.category || 'Member');
+
+            $('#myEmail').val(data.email || '');
+            $('#mySruNumber').val(data.sruNumber || '');
+            $('#myForeName').val(data.foreName || '');
+            $('#mySurName').val(data.surName || '');
+            $('#myBirth').val(data.birth || '');
+            $('#myTelephone').val(data.telephone || '');
+            $('#myMobilePhone').val(data.mobilePhone || '');
+            $('#myPostcode').val(data.postcode || '');
+            $('#myAddress').val(data.address || '');
+
+            const category = data.category || '';
+
+            if (isPlayer(category)) {
+                $('#playerPositionSection').show();
+                $('#myPosition').val(data.position || '');
+            } else {
+                $('#playerPositionSection').hide();
+                $('#myPosition').val('');
+            }
+
+            if (isJunior(category)) {
+                $('#juniorExtraSection').show();
+                $('#seniorExtraSection').hide();
+
+                $('#myGuard1Name').val(data.guard1Name || '');
+                $('#myGuard1Relationship').val(data.guard1Relationship || '');
+                $('#myGuard1Telephone').val(data.guard1Telephone || '');
+                $('#myGuard1Address').val(data.guard1Address || '');
+
+                $('#myGuard2Name').val(data.guard2Name || '');
+                $('#myGuard2Relationship').val(data.guard2Relationship || '');
+                $('#myGuard2Telephone').val(data.guard2Telephone || '');
+                $('#myGuard2Address').val(data.guard2Address || '');
+
+                $('#myDoctorName').val(data.doctorName || '');
+                $('#myDoctorTelephone').val(data.doctorTelephone || '');
+                $('#myDoctorAddress').val(data.doctorAddress || '');
+                $('#myJuniorHealthIssue').val(data.healthIssue || '');
+                $('#myConsentSignedText').val(formatConsentText(data.consentSigned === true));
+
+                clearSeniorSection();
+            } else {
+                $('#juniorExtraSection').hide();
+                clearJuniorSection();
+            }
+
+            if (isSenior(category)) {
+                $('#seniorExtraSection').show();
+                $('#juniorExtraSection').hide();
+
+                $('#myKinName').val(data.kinName || '');
+                $('#myKinTelephone').val(data.kinTelephone || '');
+                $('#mySeniorDoctorName').val(data.doctorName || '');
+                $('#mySeniorDoctorTelephone').val(data.doctorTelephone || '');
+                $('#mySeniorDoctorAddress').val(data.doctorAddress || '');
+                $('#mySeniorHealthIssue').val(data.healthIssue || '');
+
+                clearJuniorSection();
+            } else {
+                $('#seniorExtraSection').hide();
+                clearSeniorSection();
+            }
+        }
+
+        $('#saveAccountBtn').on('click', function () {
+            const payload = {
+                id: $('#myId').val(),
+                category: $('#myCategory').val(),
+                email: $('#myEmail').val(),
+                sruNumber: $('#mySruNumber').val(),
+                foreName: $('#myForeName').val(),
+                surName: $('#mySurName').val(),
+                birth: $('#myBirth').val(),
+                telephone: $('#myTelephone').val(),
+                mobilePhone: $('#myMobilePhone').val(),
+                postcode: $('#myPostcode').val(),
+                address: $('#myAddress').val()
+            };
+
+            const category = payload.category || '';
+
+            if (isJunior(category)) {
+                payload.guard1Name = $('#myGuard1Name').val();
+                payload.guard1Relationship = $('#myGuard1Relationship').val();
+                payload.guard1Telephone = $('#myGuard1Telephone').val();
+                payload.guard1Address = $('#myGuard1Address').val();
+
+                payload.guard2Name = $('#myGuard2Name').val();
+                payload.guard2Relationship = $('#myGuard2Relationship').val();
+                payload.guard2Telephone = $('#myGuard2Telephone').val();
+                payload.guard2Address = $('#myGuard2Address').val();
+
+                payload.doctorName = $('#myDoctorName').val();
+                payload.doctorTelephone = $('#myDoctorTelephone').val();
+                payload.doctorAddress = $('#myDoctorAddress').val();
+                payload.healthIssue = $('#myJuniorHealthIssue').val();
+            }
+
+            if (isSenior(category)) {
+                payload.kinName = $('#myKinName').val();
+                payload.kinTelephone = $('#myKinTelephone').val();
+                payload.doctorName = $('#mySeniorDoctorName').val();
+                payload.doctorTelephone = $('#mySeniorDoctorTelephone').val();
+                payload.doctorAddress = $('#mySeniorDoctorAddress').val();
+                payload.healthIssue = $('#mySeniorHealthIssue').val();
+            }
+
+            let baseUrl = typeof API_BASE !== 'undefined' ? API_BASE : '';
+
+            $.ajax({
+                url: baseUrl + '/member/updateMyProfile',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: getAuthHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0) {
+                        alert('Your profile has been updated successfully!');
+                        loadMyProfile();
+                    } else {
+                        alert('Update failed: ' + (res.msg || res.message || 'Unknown error'));
+                    }
+                },
+                error: function () {
+                    alert('Network error while saving profile.');
+                }
+            });
+        });
+
+        $('#resetAccountBtn').on('click', function () {
+            if (confirm("Are you sure you want to discard your unsaved changes?")) {
+                loadMyProfile();
+            }
+        });
+
+        $(document).ready(function () {
+            loadMyProfile();
+        });
+    })();
+</script>

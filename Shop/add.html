@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Integrated System (Full Functional)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+
+        /* Sidebar & Layout */
+        .sidebar { width: 280px; height: 100vh; position: fixed; top: 0; left: 0; background-color: #212529; color: white; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between; }
+        .sidebar-menu { overflow-y: auto; flex-grow: 1; }
+        .sidebar-menu::-webkit-scrollbar { width: 6px; }
+        .sidebar-menu::-webkit-scrollbar-thumb { background: #495057; border-radius: 3px; }
+        .main-content { margin-left: 280px; padding: 30px; }
+
+        /* Navigation */
+        .sidebar-brand { padding: 20px; font-size: 1.4rem; font-weight: bold; color: #ffc107; text-decoration: none; display: block; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-link { color: rgba(255,255,255,0.75); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+        .nav-link:hover, .nav-link.active { color: #fff; background-color: rgba(255,255,255,0.1); border-left: 4px solid #ffc107; }
+        .submenu { list-style: none; padding: 0; background-color: #1a1d20; }
+        .submenu .nav-link { padding-left: 55px; font-size: 0.9rem; border-left: 3px solid transparent; }
+
+        /* Components */
+        .card-widget { border: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .table-card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
+        .table thead th { background: #f8f9fa; color: #495057; border-bottom: 2px solid #dee2e6; font-size: 0.9rem; text-transform: uppercase; }
+        .table tbody td { vertical-align: middle; }
+
+        /* Utility */
+        .d-none-custom { display: none !important; }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="sidebar-menu">
+        <a href="#" class="sidebar-brand" onclick="loadPage('Dashboard')"><i class="bi bi-trophy-fill me-2"></i>Simply Rugby</a>
+        <ul class="nav flex-column mt-2">
+            <li class="nav-item"><a class="nav-link active" onclick="loadPage('Dashboard')"><span><i class="bi bi-speedometer2 me-2"></i>Dashboard</span></a></li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuMembers"><span><i class="bi bi-people me-2"></i>Membership</span><i class="bi bi-chevron-down small"></i></a>
+                <div class="collapse" id="menuMembers"><ul class="submenu"><li><a class="nav-link" onclick="loadPage('Members_List')">Member Directory</a></li></ul></div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuSkills"><span><i class="bi bi-lightning-charge me-2"></i>Skills</span><i class="bi bi-chevron-down small"></i></a>
+                <div class="collapse" id="menuSkills"><ul class="submenu"><li><a class="nav-link" onclick="loadPage('Skills_Manage')">Assessments</a></li></ul></div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuTeams"><span><i class="bi bi-diagram-3 me-2"></i>Teams</span><i class="bi bi-chevron-down small"></i></a>
+                <div class="collapse" id="menuTeams"><ul class="submenu"><li><a class="nav-link" onclick="loadPage('Teams_Structure')">Squads</a></li></ul></div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuGames"><span><i class="bi bi-calendar-week me-2"></i>Games</span><i class="bi bi-chevron-down small"></i></a>
+                <div class="collapse" id="menuGames"><ul class="submenu"><li><a class="nav-link" onclick="loadPage('Games_Fixtures')">Fixtures</a></li></ul></div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#menuTraining"><span><i class="bi bi-stopwatch me-2"></i>Training</span><i class="bi bi-chevron-down small"></i></a>
+                <div class="collapse" id="menuTraining"><ul class="submenu"><li><a class="nav-link" onclick="loadPage('Training_Sessions')">Sessions</a></li></ul></div>
+            </li>
+
+            <li class="nav-item"><a class="nav-link" onclick="loadPage('Notifications')"><span><i class="bi bi-bell me-2"></i>Notifications</span></a></li>
+        </ul>
+    </div>
+
+    <div class="p-3 border-top border-secondary bg-dark">
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown">
+                <img src="https://github.com/mdo.png" alt="" width="32" height="32" class="rounded-circle me-2">
+                <div><strong>Admin</strong><div class="text-white-50 small">System Admin</div></div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                <li><a class="dropdown-item" href="#">My Profile</a></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#passwordModal">Please enter the password！</a></li>
+                <li><a class="dropdown-item text-danger" href="#">Sign out</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="sidebar">
+    <div class="sidebar-menu p-3">
+        <h4 class="text-warning fw-bold">Simply Rugby</h4>
+        <div class="text-white-50 small mb-4">UI Prototype Demo</div>
+        <div class="d-grid gap-2">
+            <button class="btn btn-outline-light btn-sm text-start" onclick="renderProfile('junior')">1. View as Junior Player</button>
+            <button class="btn btn-outline-light btn-sm text-start" onclick="renderProfile('coach')">2. View as Coach</button>
+            <button class="btn btn-outline-light btn-sm text-start" onclick="renderProfile('admin')">3. View as Admin</button>
+            <button class="btn btn-outline-light btn-sm text-start" onclick="renderProfile('chairman')">4. View as Chairman</button>
+            <button class="btn btn-outline-light btn-sm text-start" onclick="renderProfile('non_player')">5. View as Non-Player</button>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <div>
+            <h3 class="fw-bold text-dark m-0">My Account</h3>
+            <div class="text-muted small">Manage your personal profile and settings.</div>
+        </div>
+        <div class="badge bg-warning text-dark" id="roleBadge">Viewing as: Junior Player</div>
+    </div>
+
+    <div id="profileContainer">
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Define data structure for all roles
+    const profiles = {
+        // 1. Junior Player View (Original)
+        'junior': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <img src="https://github.com/mdo.png" class="rounded-circle mb-3" width="100" style="border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h4 class="fw-bold">Tom Holland</h4>
+                            <p class="text-muted mb-2">U16 Junior Player</p>
+                            <span class="badge bg-primary">SRU: 2571001</span>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm border-start border-4 border-danger">
+                        <div class="card-header bg-white fw-bold"><i class="bi bi-activity text-danger me-2"></i>Medical Alert</div>
+                        <div class="card-body">
+                            <div class="mb-2"><strong>Condition:</strong> Asthma (Mild)</div>
+                            <div class="mb-2"><strong>Doctor:</strong> Dr. Strange</div>
+                            <div class="mb-0"><strong>Emergency:</strong> +44 7700 900111</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-light fw-bold text-primary">
+                            <i class="bi bi-people-fill me-2"></i>Guardian / Next of Kin
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted">Guardian Name</label>
+                                    <div class="fw-bold">Mr. Dominic Holland</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted">Relationship</label>
+                                    <div>Father</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted">Contact Phone</label>
+                                    <div>+44 7900 123456</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="alert alert-success d-flex align-items-center m-0 py-2">
+                                        <i class="bi bi-file-earmark-check-fill fs-4 me-3"></i>
+                                        <div>
+                                            <strong>Parental Consent Signed</strong>
+                                            <div class="small">Valid for 2025 Season (Signed: 12 Jan 2025)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Personal Details</span>
+                            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="small text-muted">Date of Birth</label><input type="text" class="form-control" value="2009-06-01" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Address</label><input type="text" class="form-control" value="12 Spider Lane, London" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Squad</label><input type="text" class="form-control" value="U16 Junior A" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Position</label><input type="text" class="form-control" value="Winger" readonly></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Security Settings</h6>
+                                <p class="text-muted small mb-0">Password was last changed 30 days ago.</p>
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">Change Password</button>
+                        </div>
+                    </div>
+        `,
+
+        // 2. Coach View (Original)
+        'coach': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <img src="https://github.com/mdo.png" class="rounded-circle mb-3" width="100" style="border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h4 class="fw-bold">Coach Mike</h4>
+                            <p class="text-muted mb-2">Head Coach</p>
+                            <span class="badge bg-dark">Staff ID: 9901</span>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Assigned Squads</div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">U16 Junior A <span class="badge bg-secondary">Head</span></li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">Mini Rugby <span class="badge bg-light text-dark">Asst</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-light fw-bold text-dark">
+                            <i class="bi bi-award-fill me-2 text-warning"></i>Qualifications & Certs
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead><tr><th>Certificate</th><th>Level</th><th>Expiry</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>SRU Coaching License</td>
+                                            <td>Level 2</td>
+                                            <td>2026-12-01</td>
+                                            <td><span class="badge bg-success">Valid</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>First Aid</td>
+                                            <td>Standard</td>
+                                            <td>2025-08-15</td>
+                                            <td><span class="badge bg-success">Valid</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Child Protection</td>
+                                            <td>PVG Scheme</td>
+                                            <td class="text-danger fw-bold">2025-01-20</td>
+                                            <td><span class="badge bg-warning text-dark">Expiring Soon</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 text-end">
+                            <button class="btn btn-sm btn-outline-primary">Upload New Cert</button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold">Contact Details</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="small text-muted">Email</label><input type="text" class="form-control" value="mike@simplyrugby.com" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Phone</label><input type="text" class="form-control" value="+44 7700 123999" readonly></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Security Settings</h6>
+                                <p class="text-muted small mb-0">Password was last changed 30 days ago.</p>
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">Change Password</button>
+                        </div>
+                    </div>
+        `,
+
+        // 3. Admin View (Original with password trigger added to button)
+        'admin': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <img src="https://github.com/mdo.png" class="rounded-circle mb-3" width="100" style="border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h4 class="fw-bold">Chen Kun</h4>
+                            <p class="text-muted mb-2">System Administrator</p>
+                            <span class="badge bg-danger">Admin Access</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Administrator Profile</div>
+                        <div class="card-body">
+                            <form>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><label class="small text-muted">SRU ID</label><input type="text" class="form-control" value="257121607" readonly></div>
+                                    <div class="col-md-6"><label class="small text-muted">Role</label><input type="text" class="form-control" value="Membership Secretary" readonly></div>
+                                    <div class="col-md-6"><label class="small text-muted">Email</label><input type="text" class="form-control" value="chen.kun@sru.com" readonly></div>
+                                    <div class="col-md-6"><label class="small text-muted">Last Login</label><input type="text" class="form-control" value="2025-12-24 10:00 AM" readonly></div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Security Settings</h6>
+                                <p class="text-muted small mb-0">Password was last changed 30 days ago.</p>
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">Change Password</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `,
+
+        // 4. Added: Chairman Profile
+        'chairman': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <img src="https://github.com/mdo.png" class="rounded-circle mb-3" width="100" style="border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h4 class="fw-bold">Robert King</h4>
+                            <p class="text-muted mb-2">Section Chairman</p>
+                            <span class="badge bg-primary">Executive Committee</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Administrative Duties</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="small text-muted">Full Name</label><input type="text" class="form-control" value="Robert King" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Contact Email</label><input type="text" class="form-control" value="robert.king@simplyrugby.com" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Contact Phone</label><input type="text" class="form-control" value="+44 7700 456789" readonly></div>
+                                <div class="col-12"><label class="small text-muted">Assigned Duties</label><textarea class="form-control" rows="2" readonly>Organising fixtures for the Senior Section and coordinating with the Fixture Assistant.</textarea></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Security Settings</h6>
+                                <p class="text-muted small mb-0">Password was last changed 30 days ago.</p>
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">Change Password</button>
+                        </div>
+                    </div>
+        `,
+
+        // 5. Added: Non-Playing Member Profile
+        'non_player': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <img src="https://github.com/mdo.png" class="rounded-circle mb-3" width="100" style="border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h4 class="fw-bold">Sarah Jenkins</h4>
+                            <p class="text-muted mb-2">Non-Playing Member</p>
+                            <span class="badge bg-success">Active Subscription</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Membership Details</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="small text-muted">Member ID</label><input type="text" class="form-control" value="NPM-8012" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Membership Type</label><input type="text" class="form-control" value="Social / Supporter" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Email</label><input type="text" class="form-control" value="sarah.j@email.com" readonly></div>
+                                <div class="col-md-6"><label class="small text-muted">Phone</label><input type="text" class="form-control" value="+44 7700 654321" readonly></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Security Settings</h6>
+                                <p class="text-muted small mb-0">Password was last changed 30 days ago.</p>
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">Change Password</button>
+                        </div>
+                    </div>
+        `
+    };
+
+    // Render function handling the profile switches
+    function renderProfile(role) {
+        document.getElementById('profileContainer').innerHTML = profiles[role];
+
+        // Update the badge text at the top
+        let roleName = "Junior Player";
+        if(role === 'coach') roleName = "Coach";
+        if(role === 'admin') roleName = "Administrator";
+        // Map new roles to badge text
+        if(role === 'chairman') roleName = "Chairman";
+        if(role === 'non_player') roleName = "Non-Playing Member";
+
+        document.getElementById('roleBadge').innerText = "Viewing as: " + roleName;
+    }
+
+    // Load default view (Junior Player)
+    renderProfile('junior');
+
+</script>
+
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Member Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">SRU ID</label><input type="text" class="form-control" placeholder="SRU-XXXX"></div>
+                        <div class="col-md-6"><label class="form-label">Full Name</label><input type="text" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">DOB</label><input type="date" class="form-control"></div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select class="form-select">
+                                <option>Junior</option>
+                                <option>Senior</option>
+                                <option>Coach</option>
+                                <option>Chairman</option>
+                                <option>Non-Playing Member</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12"><label class="form-label fw-bold mt-2">Guardian & Medical (Junior Only)</label></div>
+                        <div class="col-md-6"><label class="form-label">Guardian Name</label><input type="text" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Doctor Phone</label><input type="text" class="form-control"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary">Save Member</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="mb-3"><label class="form-label">Current Password</label><input type="password" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">New Password</label><input type="password" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Confirm New Password</label><input type="password" class="form-control"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="alert('Password changed successfully!'); bootstrap.Modal.getInstance(document.getElementById('passwordModal')).hide();">Update Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="skillModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Record Skill Assessment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label class="form-label">Player</label><select class="form-select"><option>James Miller</option><option>Eric Cartman</option></select></div>
+                    <div class="mb-3"><label class="form-label">Skill Category</label><select class="form-select"><option>Passing</option><option>Tackling</option><option>Kicking</option></select></div>
+                    <div class="mb-3"><label class="form-label">Rating (1-5)</label><input type="range" class="form-range" min="1" max="5" id="skillRange" oninput="document.getElementById('rangeVal').innerText=this.value"><div class="text-center fw-bold" id="rangeVal">3</div></div>
+                    <div class="mb-3"><label class="form-label">Comments</label><textarea class="form-control" rows="3"></textarea></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Save Assessment</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="gameModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Manage Fixture</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label class="form-label">Date & Time</label><input type="datetime-local" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Opponent</label><input type="text" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Venue</label><select class="form-select"><option>Home</option><option>Away</option></select></div>
+                    <div class="mb-3"><label class="form-label">Squad</label><select class="form-select"><option>U16 Junior</option><option>Senior 1st XV</option></select></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Save Fixture</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="trainingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Schedule Training</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label class="form-label">Date</label><input type="date" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Time Slot</label><input type="text" class="form-control" value="18:00 - 20:00"></div>
+                    <div class="mb-3"><label class="form-label">Location / Pitch</label><input type="text" class="form-control" placeholder="e.g. Pitch A"></div>
+                    <div class="mb-3"><label class="form-label">Assign Coach</label><input type="text" class="form-control" value="Coach Mike"></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Confirm Session</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="squadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Squad Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label class="form-label">Squad Name</label><input type="text" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Age Group</label><select class="form-select"><option>Under 10</option><option>Under 16</option><option>Senior (Adult)</option></select></div>
+                    <div class="mb-3"><label class="form-label">Head Coach</label><input type="text" class="form-control"></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Create Squad</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="notifyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Compose Alert</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3"><label class="form-label">Subject</label><input type="text" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Priority</label><select class="form-select"><option>Normal</option><option class="text-danger fw-bold">Urgent</option></select></div>
+                    <div class="mb-3"><label class="form-label">Target Audience</label><select class="form-select"><option>All Members</option><option>U16 Squad Only</option><option>Coaches Only</option></select></div>
+                    <div class="mb-3"><label class="form-label">Message</label><textarea class="form-control" rows="4"></textarea></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary"><i class="bi bi-send-fill me-1"></i> Send Alert</button></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // === Page Logic / Data Config ===
+    const pages = {
+        'Dashboard': {
+            title: 'Dashboard', desc: 'System Overview', btnText: '', modalId: '',
+            headers: ['Activity', 'Date', 'Status'],
+            rows: [['Junior Reg', 'Today', 'Pending'], ['Match Cancelled', 'Yesterday', 'Sent']]
+        },
+        'Members_List': {
+            title: 'Member Directory', desc: 'Manage Club Members', btnText: 'Register Member', modalId: '#memberModal',
+            headers: ['SRU ID', 'Name', 'Category', 'Status', 'Actions'],
+            rows: [
+                ['SRU-1024', 'James Miller', 'Junior', 'Active', 'ACTIONS'],
+                ['SRU-8821', 'Eric Cartman', 'Senior', 'Active', 'ACTIONS']
+            ]
+        },
+        'Skills_Manage': {
+            title: 'Skill Assessments', desc: 'Track Player Progress', btnText: 'Record Skill', modalId: '#skillModal',
+            headers: ['Date', 'Player', 'Skill', 'Rating', 'Actions'],
+            rows: [
+                ['2025-05-10', 'James Miller', 'Passing', '4/5', 'ACTIONS'],
+                ['2025-05-12', 'Eric Cartman', 'Tackling', '3/5', 'ACTIONS']
+            ]
+        },
+        'Teams_Structure': {
+            title: 'Squad Management', desc: 'Organize Teams', btnText: 'New Squad', modalId: '#squadModal',
+            headers: ['Squad Name', 'Coach', 'Size', 'Actions'],
+            rows: [
+                ['U16 Junior A', 'Coach Mike', '22', 'ACTIONS'],
+                ['Senior 1st XV', 'Coach Steve', '28', 'ACTIONS']
+            ]
+        },
+        'Games_Fixtures': {
+            title: 'Fixtures', desc: 'Manage Matches', btnText: 'Add Fixture', modalId: '#gameModal',
+            headers: ['Date', 'Opponent', 'Venue', 'Status', 'Actions'],
+            rows: [
+                ['2025-06-01', 'Tigers RFC', 'Home', 'Scheduled', 'ACTIONS'],
+                ['2025-06-08', 'Bears RFC', 'Away', 'Pending', 'ACTIONS']
+            ]
+        },
+        'Training_Sessions': {
+            title: 'Training Schedule', desc: 'Manage Sessions', btnText: 'Schedule Session', modalId: '#trainingModal',
+            headers: ['Date', 'Time', 'Squad', 'Location', 'Actions'],
+            rows: [
+                ['Mon 15 May', '18:00', 'U16 Junior', 'Pitch A', 'ACTIONS']
+            ]
+        },
+        'Notifications': {
+            title: 'Notifications', desc: 'System Alerts', btnText: 'Compose Alert', modalId: '#notifyModal',
+            headers: ['Date', 'Subject', 'Priority', 'Actions'],
+            rows: [
+                ['Today', 'Match Cancelled', 'Urgent', 'ACTIONS']
+            ]
+        }
+    };
+
+    function loadPage(pageKey) {
+        const config = pages[pageKey] || pages['Dashboard'];
+
+        // 1. Update Title and Description
+        document.getElementById('pageTitle').innerText = config.title;
+        document.getElementById('pageDesc').innerText = config.desc;
+
+        // 2. Setup "Add New" Button
+        const addBtn = document.getElementById('addBtn');
+        if (config.btnText) {
+            addBtn.classList.remove('d-none-custom');
+            document.getElementById('addBtnText').innerText = config.btnText;
+            addBtn.setAttribute('data-bs-toggle', 'modal');
+            addBtn.setAttribute('data-bs-target', config.modalId);
+        } else {
+            addBtn.classList.add('d-none-custom');
+        }
+
+        // 3. Dashboard Widget Display
+        const widgets = document.getElementById('dashboardWidgets');
+        if (widgets) widgets.style.display = (pageKey === 'Dashboard') ? 'flex' : 'none';
+
+        // 4. Generate Table Headers
+        const thead = document.getElementById('tableHeader');
+        let hHtml = '<th style="width: 50px;">#</th>';
+        config.headers.forEach(h => hHtml += `<th>${h}</th>`);
+        thead.innerHTML = hHtml;
+
+        // 5. Generate Table Body (with Action Buttons)
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        config.rows.forEach((row, i) => {
+            let rowHtml = `<tr><td class="fw-bold text-secondary">${i+1}</td>`;
+
+            row.forEach((cell, index) => {
+                if (cell === 'ACTIONS') {
+                    // Action buttons injected automatically
+                    rowHtml += `
+                        <td>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="alert('View Details: Not implemented in prototype')"><i class="bi bi-eye"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="${config.modalId}"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="if(confirm('Delete this item?')) { this.closest('tr').remove(); }"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>`;
+                } else {
+                    rowHtml += `<td>${cell}</td>`;
+                }
+            });
+            rowHtml += `</tr>`;
+            tbody.innerHTML += rowHtml;
+        });
+    }
+
+    // Initialize application view
+    loadPage('Dashboard');
+</script>
+</body>
+</html>

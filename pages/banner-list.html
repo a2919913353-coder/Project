@@ -1,0 +1,319 @@
+<div class="card shadow-sm">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Banner management</h5>
+
+        <div class="d-flex gap-2">
+            <button id="addBtn" type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#bannerAddModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Banner
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle" id="bannerTable">
+            <thead class="table-light">
+            <tr>
+                <th scope="col" style="width: 60px;">No.</th>
+                <th scope="col">Banner Name</th>
+                <th scope="col">Banner Icon</th>
+                <th scope="col">Sort</th>
+                <th scope="col" class="text-center" style="width: 220px;">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="bannerAddModal" tabindex="-1" aria-labelledby="bannerAddModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="bannerAddForm">
+                <div class="modal-header">
+                    <h5 class="modal-heder" id="banner AddModalLabel">Add Banner</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Banner Name</label>
+                        <input type="text" class="form-control" name="bannerName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Banner Img</label>
+                        <input type="text" class="form-control" name="imageUrl" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort</label>
+                        <input type="text" class="form-control" name="sort" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bannerViewModal" tabindex="-1" aria-labelledby="bannerViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bannerViewModalLabel">Check Banner</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">BannerName</dt>
+                    <dd class="col-sm-9" id="viewBannerName"></dd>
+
+                    <dt class="col-sm-3">Banner Img</dt>
+                    <dd class="col-sm-9">
+                        <img id="viewImageUrl" src="" class="rounded"
+                             style="width: 35rem" alt="banner">
+                    </dd>
+
+                    <dt class="col-sm-3">Sort</dt>
+                    <dd class="col-sm-9" id="viewSort"></dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bannerEditModal" tabindex="-1" aria-labelledby="bannerEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="bannerEditForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bannerEditModalLabel">Edit banner</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <input type="hidden" name="bannerId" id="editBannerId">
+                    <div class="mb-3">
+                        <label class="form-label">Banner Name</label>
+                        <input type="text" class="form-control" name="bannerName" id="editBannerName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Banner Link</label>
+                        <input type="text" class="form-control" name="bannerLink" id="editBannerLink" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort</label>
+                        <input type="text" class="form-control" name="sort" id="editBannerSort" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save edition</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bannerDeleteModal" tabindex="-1"
+     aria-labelledby="bannerDeleteModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bannerDeleteModalLabel">Delete Banner</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Confirm delete banner<strong id="deleteNickname"></strong> ?
+            </div>
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">Cancel
+                </button>
+                <button type="submit" class="btn btn-danger" id="confirmDeleteBtn">Confirm delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        let $table = $('#bannerTable');
+        let currentRow = null;
+
+        getDataList();
+
+        function getDataList() {
+            if (roleControl('banner:add').api == '') {
+                $('#addBtn').hide();
+            }
+            let listRole = roleControl('banner:list');
+            console.log(listRole)
+            $.ajax({
+                url: listRole.api,
+                type: listRole.method,
+                success: function (res) {
+                    buildTable(res.data);
+                },
+                error: function (error) {
+
+                }
+            });
+        }
+
+        function buildTable(list) {
+            let dataHTML = '';
+            for (let i = 0; i < list.length; i++) {
+                let element = list[i];
+                dataHTML += `<tr data-banner-id="${element.id}"
+                                    data-banner-name="${element.bannerName}"
+                                    data-image-url="${element.imageUrl}"
+                                    data-sort="${element.sort}">
+                                    <th scope="row">${i + 1}</th>
+                                    <td>${element.bannerName}</td>
+                                    <td>
+                                        <img src="${element.imageUrl}" class="rounded" style="width: 15rem" alt="avatar">
+                                    </td>
+
+                                    <td>${element.sort}</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-link btn-sm text-decoration-none btn-view">Check</button>
+                                        ${roleControl('banner:edit').api == '' ? '' : '<button type="button" class="btn btn-link btn-sm text-decoration-none btn-edit">Edit</button>'}
+                                        ${roleControl('banner:delete').api == '' ? '' : '<button type="button" class="btn btn-link btn-sm text-danger text-decoration-none btn-delete">Delete</button>'}
+                                    </td>
+                                </tr>`;
+            }
+            $('tbody').html(dataHTML);
+        }
+
+
+        $table.on('click', '.btn-view, .btn-edit, .btn-delete', function (e) {
+            e.preventDefault();
+
+            let $btn = $(this);
+            currentRow = $btn.closest('tr');
+
+            if (currentRow.length === 0) return;
+
+            let bannerData = {
+                id: currentRow.data('bannerId'),
+                bannerName: currentRow.data('bannerName'),
+                imageUrl: currentRow.data('imageUrl'),
+                sort: currentRow.data('sort'),
+            };
+
+            if ($btn.hasClass('btn-view')) {
+                $('#viewBannerName').text(bannerData.bannerName);
+                $('#viewImageUrl').attr('src', bannerData.imageUrl);
+                $('#viewSort').text(bannerData.sort);
+
+
+                let viewModal = new bootstrap.Modal($('#bannerViewModal')[0]);
+                viewModal.show();
+            }
+
+            if ($btn.hasClass('btn-edit')) {
+                $('#editBannerId').val(bannerData.id);
+                $('#editBannerName').val(bannerData.bannerName);
+                $('#editBannerLink').val(bannerData.imageUrl);
+                $('#editBannerSort').val(bannerData.sort);
+
+                let editModal = new bootstrap.Modal($('#bannerEditModal')[0]);
+                editModal.show();
+            }
+
+            if ($btn.hasClass('btn-delete')) {
+                $('#deleteBannerName').text(bannerData.bannerName);
+                let deleteModal = new bootstrap.Modal($("#bannerDeleteModal")[0]);
+                deleteModal.show();
+            }
+        });
+
+        $('#bannerAddForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+            console.log('Add banner:', formData);
+            $.ajax({
+                url: 'http://localhost:8000/banner/add',
+                type: 'POST',
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token')
+                },
+                data: formData,
+                success: function (res) {
+                    if (res.code === 200) {
+                        getDataList();
+                    }
+                },
+                error: function (error) {
+
+                }
+            });
+            let addModal = bootstrap.Modal.getInstance($('#bannerAddModal')[0]);
+            addModal && addModal.hide();
+        });
+
+        $('#bannerEditForm').on('submit', function (e) {
+            e.preventDefault();
+
+            let formData = $(this).serialize();
+            $.ajax({
+                url: 'http://localhost:8000/banner/update',
+                type: 'POST',
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token')
+                },
+                data: formData,
+                success: function (res) {
+                    if (res.code === 200) {
+                        getDataList();
+                    }
+                },
+                error: function (error) {
+
+                }
+            });
+            let editModal = bootstrap.Modal.getInstance($('#bannerEditModal')[0]);
+            editModal && editModal.hide();
+        });
+
+        $('#confirmDeleteBtn').on('click', function (e) {
+            e.preventDefault();
+            let controlBtn = roleControl('delete');
+            $.ajax({
+                url: controlBtn.api,
+                type: controlBtn.method,
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token')
+                },
+                data: {
+                    id: currentRow.data('bannerId'),
+                },
+                success: function (res) {
+                    if (res.code === 200) {
+                        getDataList();
+                    }
+                },
+                error: function (error) {
+
+                }
+            });
+            let delModal = bootstrap.Modal.getInstance($('#bannerDeleteModal')[0]);
+            delModal && delModal.hide();
+        });
+    });
+
+</script>

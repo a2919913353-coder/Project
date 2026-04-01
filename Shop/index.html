@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Integrated Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        /* ========================================= */
+        /* GLOBAL GREEN THEME VARIABLES              */
+        /* ========================================= */
+        :root {
+            --sidebar-width: 250px;
+            --topbar-height: 60px;
+            --primary-bg: #eaf4f0;      /* Light mint background */
+            --sidebar-bg: #114232;      /* Deep dark green */
+            --sidebar-hover: #1a5c46;   /* Sidebar hover green */
+            --theme-green: #198754;     /* Success green */
+            --card-header-bg: #f1f8f5;  /* Light green card headers */
+        }
+
+        body { background-color: var(--primary-bg); font-family: 'Segoe UI', Tahoma, sans-serif; overflow-x: hidden; }
+
+        /* --- Sidebar --- */
+        #sidebar { width: var(--sidebar-width); height: 100vh; background-color: var(--sidebar-bg); position: fixed; top: 0; left: 0; z-index: 1000; color: #fff; }
+        .sidebar-brand { height: var(--topbar-height); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; background-color: rgba(0,0,0,0.2); }
+        .nav-link { color: rgba(255,255,255,0.75); padding: 12px 20px; display: flex; align-items: center; transition: 0.3s; cursor: pointer; border-radius: 0 25px 25px 0; margin-right: 15px;}
+        .nav-link:hover, .nav-link.active { background-color: var(--sidebar-hover); color: #fff; border-left: 4px solid #ffc107; }
+
+        /* --- Topbar --- */
+        #topbar { margin-left: var(--sidebar-width); height: var(--topbar-height); background-color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; right: 0; z-index: 900; }
+
+        /* --- Main Content Area --- */
+        #main-content { margin-left: var(--sidebar-width); margin-top: var(--topbar-height); padding: 30px; min-height: calc(100vh - var(--topbar-height)); }
+
+        /* SPA Section Hiding Logic */
+        .spa-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .spa-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Unified Card & Table Styling (Forcing Green Theme on all) --- */
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 20px; }
+        .card-header { background-color: var(--card-header-bg); border-bottom: 2px solid #e9ecef; font-weight: bold; color: var(--theme-green); }
+        .table thead th { background-color: var(--sidebar-bg); color: white; font-weight: 500; border: none; }
+        .table-hover tbody tr:hover { background-color: rgba(25, 135, 84, 0.05); }
+        .form-control:focus, .form-select:focus { border-color: var(--theme-green); box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25); }
+
+        /* Badges & Buttons */
+        .badge-theme { background-color: var(--theme-green); color: white; }
+        .btn-theme { background-color: var(--sidebar-bg); color: white; transition: 0.3s;}
+        .btn-theme:hover { background-color: var(--theme-green); color: white; }
+    </style>
+</head>
+<body>
+
+<nav id="sidebar">
+    <div class="sidebar-brand"><i class="bi bi-shield-shaded text-warning me-2"></i>Simply Rugby</div>
+
+    <div class="px-3 mt-4 mb-2 text-uppercase text-white-50 small fw-bold" style="font-size: 0.75rem;">Management</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link active" onclick="navigateTo('dashboard', this)"><i class="bi bi-house-door me-2"></i> Dashboard</a></li>
+        <li><a class="nav-link" onclick="navigateTo('players', this)"><i class="bi bi-person-bounding-box me-2"></i> Players</a></li>
+        <li><a class="nav-link" onclick="navigateTo('skills', this)"><i class="bi bi-star-fill me-2"></i> Skill Profile</a></li>
+    </ul>
+
+    <div class="px-3 mt-4 mb-2 text-uppercase text-white-50 small fw-bold" style="font-size: 0.75rem;">Operations</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link" onclick="navigateTo('games', this)"><i class="bi bi-trophy me-2"></i> Games</a></li>
+        <li><a class="nav-link" onclick="navigateTo('training', this)"><i class="bi bi-activity me-2"></i> Training</a></li>
+        <li><a class="nav-link" onclick="navigateTo('notifications', this)"><i class="bi bi-bell me-2"></i> Notifications</a></li>
+    </ul>
+</nav>
+
+<header id="topbar">
+    <h5 class="m-0 fw-bold text-success" id="topbarTitle">Dashboard</h5>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-success" id="roleIndicator">Role: Admin</span>
+        <div class="dropdown">
+            <a href="#" class="text-dark text-decoration-none fw-semibold dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle fs-4 me-1 text-success align-middle"></i> Admin User
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main id="main-content">
+
+    <section id="sec-dashboard" class="spa-section active">
+        <div class="text-center mt-5 pt-5">
+            <i class="bi bi-shield-shaded text-success opacity-50" style="font-size: 5rem;"></i>
+            <h2 class="text-success fw-bold mt-3">Welcome to Simply Rugby</h2>
+            <p class="text-muted fs-5">All systems are unified in this green interface. Select a module from the left to begin.</p>
+        </div>
+    </section>
+
+    <section id="sec-players" class="spa-section">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+            <h3 class="fw-bold text-dark m-0"><i class="bi bi-person-lines-fill me-2 text-success"></i>Player Management</h3>
+            <button class="btn btn-success" onclick="alert('Open Add Player Form')"><i class="bi bi-plus-circle me-1"></i> Register Player</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-people-fill me-2"></i>Registered Players</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>SRU Number</th><th>Name</th><th>Position</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="playerTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-skills" class="spa-section">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+            <h3 class="fw-bold text-dark m-0"><i class="bi bi-star-fill me-2 text-success"></i>Player Skill Assessment</h3>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-card-checklist me-2"></i>Skill Profiles</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Player Details</th><th>Category Assessed</th><th>Scores</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="skillTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-games" class="spa-section">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+            <h3 class="fw-bold text-dark m-0"><i class="bi bi-trophy-fill me-2 text-success"></i>Game Management</h3>
+            <button class="btn btn-success"><i class="bi bi-plus-circle me-1"></i> Add Game</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-calendar-event me-2"></i>Fixture List</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Date/Time</th><th>Fixture</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="gameTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-notifications" class="spa-section">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+            <h3 class="fw-bold text-dark m-0"><i class="bi bi-bell-fill me-2 text-success"></i>Communications</h3>
+            <button class="btn btn-success"><i class="bi bi-send-fill me-1"></i> Compose Message</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-envelope-paper me-2"></i>Sent Notifications</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Date</th><th>Recipient Group</th><th>Subject</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="notifTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ==========================================
+    // 1. SPA ROUTING LOGIC
+    // ==========================================
+    function navigateTo(sectionId, navElement) {
+        // Update Sidebar Active Class
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        navElement.classList.add('active');
+
+        // Hide all sections, show target section
+        document.querySelectorAll('.spa-section').forEach(el => el.classList.remove('active'));
+        document.getElementById('sec-' + sectionId).classList.add('active');
+
+        // Update Topbar Title
+        document.getElementById('topbarTitle').innerText = navElement.innerText.trim();
+    }
+
+    // ==========================================
+    // 2. DUMMY DATA & RENDERERS (Isolated to avoid conflicts)
+    // ==========================================
+
+    // --- Player Data ---
+    const players = [
+        { sru: 'SRU-1001', name: 'Liam Robertson', pos: 'Passing - Prop', status: 'Active' },
+        { sru: 'SRU-1002', name: 'Noah MacDonald', pos: 'Tackling - Front', status: 'Injured' }
+    ];
+    function renderPlayers() {
+        const tbody = document.getElementById('playerTableBody');
+        tbody.innerHTML = '';
+        players.forEach(p => {
+            let badge = p.status === 'Active' ? 'bg-success' : 'bg-danger';
+            tbody.innerHTML += `<tr>
+                    <td class="text-success fw-bold">${p.sru}</td>
+                    <td class="fw-bold">${p.name}</td>
+                    <td><span class="badge border border-success text-success bg-white">${p.pos}</span></td>
+                    <td><span class="badge ${badge}">${p.status}</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button></td>
+                </tr>`;
+        });
+    }
+
+    // --- Skills Data ---
+    const skills = [
+        { sru: 'SRU-1001', name: 'Liam Robertson', cat: 'Passing', score: 4 },
+        { sru: 'SRU-1002', name: 'Noah MacDonald', cat: 'Tackling', score: 5 }
+    ];
+    function renderSkills() {
+        const tbody = document.getElementById('skillTableBody');
+        tbody.innerHTML = '';
+        skills.forEach(s => {
+            tbody.innerHTML += `<tr>
+                    <td><b>${s.name}</b><br><small class="text-muted">${s.sru}</small></td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success border border-success px-2">${s.cat}</span></td>
+                    <td><span class="badge bg-primary fs-6">${s.score} / 5</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button></td>
+                </tr>`;
+        });
+    }
+
+    // --- Games Data ---
+    const games = [
+        { date: '2026-04-10', match: 'U18 Squad vs Edinburgh', loc: 'Home Pitch', status: 'Scheduled' },
+        { date: '2026-04-15', match: 'Senior Team vs Glasgow', loc: 'Away Pitch', status: 'Completed' }
+    ];
+    function renderGames() {
+        const tbody = document.getElementById('gameTableBody');
+        tbody.innerHTML = '';
+        games.forEach(g => {
+            let badge = g.status === 'Scheduled' ? 'bg-warning text-dark' : 'bg-success';
+            tbody.innerHTML += `<tr>
+                    <td class="fw-bold">${g.date}</td>
+                    <td>${g.match}</td>
+                    <td>${g.loc}</td>
+                    <td><span class="badge ${badge}">${g.status}</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button></td>
+                </tr>`;
+        });
+    }
+
+    // --- Notification Data ---
+    const notifications = [
+        { date: '2026-03-18', group: 'All Players', sub: 'Training Cancelled due to Rain', status: 'Sent' },
+        { date: '2026-03-15', group: 'Coaches Only', sub: 'Monthly Board Meeting', status: 'Sent' }
+    ];
+    function renderNotifs() {
+        const tbody = document.getElementById('notifTableBody');
+        tbody.innerHTML = '';
+        notifications.forEach(n => {
+            tbody.innerHTML += `<tr>
+                    <td class="fw-bold">${n.date}</td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success border border-success">${n.group}</span></td>
+                    <td>${n.sub}</td>
+                    <td><span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>${n.status}</span></td>
+                    <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                </tr>`;
+        });
+    }
+
+    // Initialization
+    window.onload = () => {
+        renderPlayers();
+        renderSkills();
+        renderGames();
+        renderNotifs();
+    };
+</script>
+</body>
+</html>

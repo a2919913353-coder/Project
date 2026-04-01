@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simply Rugby - Member Registration</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/icons/bootstrap-icons.min.css">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            background: radial-gradient(1200px 800px at 10% 10%, #c084fc33, transparent 60%),
+            radial-gradient(1000px 700px at 90% 20%, #60a5fa33, transparent 60%),
+            linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #db2777 100%);
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 950px;
+            padding: 2.5rem;
+        }
+
+        .dynamic-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-left: 4px solid #198754;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .dynamic-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            margin-top: 10px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container d-flex justify-content-center">
+    <div class="glass-card">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark">
+                <i class="bi bi-person-vcard text-primary me-2"></i>Member Registration
+            </h2>
+            <p class="text-muted">Join Simply Rugby. Please fill in your details based on your category.</p>
+        </div>
+
+        <form id="registerForm" class="needs-validation" novalidate>
+
+            <h6 class="section-title">
+                <i class="bi bi-person-lines-fill me-2"></i>Account & Basic Information
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                    <div class="invalid-feedback">Please enter a password.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-control" required>
+                    <div class="invalid-feedback">Please enter your email.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">ForeName</label>
+                    <input type="text" id="foreName" class="form-control" required>
+                    <div class="invalid-feedback">Please enter foreName.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">SurName</label>
+                    <input type="text" id="surName" class="form-control" required>
+                    <div class="invalid-feedback">Please enter surName.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Category / Profile Type</label>
+                    <select class="form-select border-primary fw-bold" id="categorySelect" required>
+                        <option value="" selected disabled>Select your category...</option>
+                        <option value="Coach">Coach</option>
+                        <option value="Chairman">Chairman</option>
+                        <option value="Fixture Secretary">Fixture Secretary</option>
+                        <option value="Senior Player">Senior Player</option>
+                        <option value="Junior Player">Junior Player</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Non-Player">Non-Player</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a category.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">SRU Number</label>
+                    <input type="text" id="sruNumber" class="form-control" required>
+                    <div class="invalid-feedback">Please enter SRU Number.</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Telephone</label>
+                    <input type="text" id="telephone" class="form-control" required>
+                    <div class="invalid-feedback">Please enter telephone.</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Mobile Phone</label>
+                    <input type="text" id="mobilePhone" class="form-control" required>
+                    <div class="invalid-feedback">Please enter mobile phone.</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" id="birth" class="form-control" required>
+                    <div class="invalid-feedback">Please select date of birth.</div>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label">Address</label>
+                    <input type="text" id="address" class="form-control" required>
+                    <div class="invalid-feedback">Please enter address.</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Postcode</label>
+                    <input type="text" id="postcode" class="form-control" required>
+                    <div class="invalid-feedback">Please enter postcode.</div>
+                </div>
+            </div>
+
+            <div id="juniorSection" class="dynamic-section border-warning">
+                <h6 class="section-title text-warning">
+                    <i class="bi bi-shield-check me-2"></i>Junior Specific Details
+                </h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 1 Name</label>
+                        <input type="text" id="guard1Name" class="form-control jnr-req">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 1 Relationship</label>
+                        <input type="text" id="guard1Relationship" class="form-control jnr-req">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 1 Telephone</label>
+                        <input type="text" id="guard1Telephone" class="form-control jnr-req">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 1 Address</label>
+                        <input type="text" id="guard1Address" class="form-control jnr-req">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 2 Name</label>
+                        <input type="text" id="guard2Name" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 2 Relationship</label>
+                        <input type="text" id="guard2Relationship" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 2 Telephone</label>
+                        <input type="text" id="guard2Telephone" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Guardian 2 Address</label>
+                        <input type="text" id="guard2Address" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" id="juniorDoctorName" class="form-control jnr-req">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Telephone</label>
+                        <input type="text" id="juniorDoctorTelephone" class="form-control jnr-req">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Address</label>
+                        <input type="text" id="juniorDoctorAddress" class="form-control jnr-req">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Known Health Issue</label>
+                        <input type="text" id="juniorHealthIssue" class="form-control jnr-req" placeholder="Type None if no issue">
+                    </div>
+                </div>
+            </div>
+
+            <div id="seniorSection" class="dynamic-section border-primary">
+                <h6 class="section-title text-primary">
+                    <i class="bi bi-person-badge me-2"></i>Senior Specific Details
+                </h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Next of Kin Name</label>
+                        <input type="text" id="kinName" class="form-control snr-req">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Next of Kin Telephone</label>
+                        <input type="text" id="kinTelephone" class="form-control snr-req">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" id="seniorDoctorName" class="form-control snr-req">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Telephone</label>
+                        <input type="text" id="seniorDoctorTelephone" class="form-control snr-req">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Doctor Address</label>
+                        <input type="text" id="seniorDoctorAddress" class="form-control snr-req">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Known Health Issue</label>
+                        <input type="text" id="seniorHealthIssue" class="form-control snr-req" placeholder="Type None if no issue">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-check mt-4 mb-3">
+                <input class="form-check-input" type="checkbox" id="agree" required>
+                <label class="form-check-label text-muted" for="agree">
+                    I agree to the Terms and Conditions of Simply Rugby.
+                </label>
+                <div class="invalid-feedback">You must agree before registering.</div>
+            </div>
+
+            <button class="btn btn-primary w-100 py-2 fs-5 fw-bold shadow-sm" type="submit" id="submitBtn">
+                Complete Registration
+            </button>
+
+            <div class="text-center mt-3">
+                <span class="text-muted">Already have an account?</span>
+                <a href="login_bootstrap.html" class="text-decoration-none fw-bold text-primary">Log in</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleDynamicFields() {
+        const category = $('#categorySelect').val();
+
+        $('#juniorSection').removeClass('active');
+        $('#seniorSection').removeClass('active');
+
+        $('.jnr-req').prop('required', false);
+        $('.snr-req').prop('required', false);
+
+        if (category === 'Junior Player') {
+            $('#juniorSection').addClass('active');
+            $('.jnr-req').prop('required', true);
+        } else if (category === 'Senior Player') {
+            $('#seniorSection').addClass('active');
+            $('.snr-req').prop('required', true);
+        }
+    }
+
+    $('#categorySelect').on('change', toggleDynamicFields);
+
+    (function () {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                toggleDynamicFields();
+
+                if (!form.checkValidity()) {
+                    form.classList.add('was-validated');
+                    return;
+                }
+
+                const category = $('#categorySelect').val();
+
+                const payload = {
+                    sruNumber: $('#sruNumber').val().trim(),
+                    foreName: $('#foreName').val().trim(),
+                    surName: $('#surName').val().trim(),
+                    birth: $('#birth').val(),
+                    telephone: $('#telephone').val().trim(),
+                    mobilePhone: $('#mobilePhone').val().trim(),
+                    address: $('#address').val().trim(),
+                    postcode: $('#postcode').val().trim(),
+                    category: category,
+                    email: $('#email').val().trim(),
+                    password: $('#password').val()
+                };
+
+                if (category === 'Junior Player') {
+                    payload.guard1Name = $('#guard1Name').val().trim();
+                    payload.guard1Relationship = $('#guard1Relationship').val().trim();
+                    payload.guard1Telephone = $('#guard1Telephone').val().trim();
+                    payload.guard1Address = $('#guard1Address').val().trim();
+                    payload.guard2Name = $('#guard2Name').val().trim();
+                    payload.guard2Relationship = $('#guard2Relationship').val().trim();
+                    payload.guard2Telephone = $('#guard2Telephone').val().trim();
+                    payload.guard2Address = $('#guard2Address').val().trim();
+                    payload.doctorName = $('#juniorDoctorName').val().trim();
+                    payload.doctorTelephone = $('#juniorDoctorTelephone').val().trim();
+                    payload.doctorAddress = $('#juniorDoctorAddress').val().trim();
+                    payload.healthIssue = $('#juniorHealthIssue').val().trim();
+                } else if (category === 'Senior Player') {
+                    payload.kinName = $('#kinName').val().trim();
+                    payload.kinTelephone = $('#kinTelephone').val().trim();
+                    payload.doctorName = $('#seniorDoctorName').val().trim();
+                    payload.doctorTelephone = $('#seniorDoctorTelephone').val().trim();
+                    payload.doctorAddress = $('#seniorDoctorAddress').val().trim();
+                    payload.healthIssue = $('#seniorHealthIssue').val().trim();
+                }
+
+                $('#submitBtn').prop('disabled', true);
+
+                $.ajax({
+                    url: 'http://localhost:8100/member/register',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(payload),
+                    success: function (res) {
+                        if (res && (res.code === 200 || res.code === 0 || res.success === true)) {
+                            alert('Registration Successful!');
+                            window.location.href = 'login_bootstrap.html';
+                        } else {
+                            alert(res.msg || res.message || 'Registration Failed');
+                            $('#submitBtn').prop('disabled', false);
+                        }
+                    },
+                    error: function (xhr) {
+                        let msg = 'Server error during registration.';
+                        if (xhr.responseJSON && (xhr.responseJSON.msg || xhr.responseJSON.message)) {
+                            msg = xhr.responseJSON.msg || xhr.responseJSON.message;
+                        } else if (xhr.responseText) {
+                            msg = xhr.responseText;
+                        }
+                        alert(msg);
+                        $('#submitBtn').prop('disabled', false);
+                    }
+                });
+
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+
+</body>
+</html>

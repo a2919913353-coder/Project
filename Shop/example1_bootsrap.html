@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bootstrap</title>
+    <link rel="stylesheet" href="../select="name"/bootstrap.min.select="name"">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <style>
+        .card {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+    <div class="container-fluid px-5 py-2">
+        <a class="navbar-brand" href="javascript:void(0)">SQA</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="home.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">News</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">Matches</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">About</a>
+                </li>
+            </ul>
+            <input class="mx-3" type="text" id="keywords">
+            <div id="noLoginDiv">
+                <div class="d-flex">
+                    <!-- 修改这里：将按钮改为链接到实际页面 -->
+                    <a href="login_bootstrap.html" class="btn btn-outline-light me-2" role="button">Login</a>
+                    <a href="register_bootstrap.html" class="btn btn-warning" role="button">Sign-up</a>
+                </div>
+            </div>
+            <div id="loginDiv" class="dropdown">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                   id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="../image/Hongkongdoll.webp" alt="" width="32" height="32" class="rounded-circle me-2">
+                    <strong>mdo</strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+                    <li><a class="dropdown-item" href="home.html">Profile</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a id="signOutBtn" class="dropdown-item" href="#">Sign out</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 轮播图 -->
+<div id="demo" class="carousel slide" data-bs-ride="carousel">
+    <!-- 指示符 -->
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+    </div>
+
+    <!-- 轮播图片 -->
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="../image\OIP-C.webp" class="d-block w-100" style="height:500px; object-fit: cover;">
+        </div>
+        <div class="carousel-item">
+            <img src="../image\OIP-C (1).webp" class="d-block w-100" style="height:500px; object-fit: cover;">
+        </div>
+        <div class="carousel-item">
+            <img src="../image\麻豆传媒.jpeg" class="d-block w-100" style="height:500px; object-fit: cover;">
+        </div>
+    </div>
+
+    <!-- 正确放置轮播图控制按钮 -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+
+<!--<div class="row my-3 mx-5">-->
+
+<!--    <div class="col-sm-3">-->
+<!--        <div class="card pt-3 bg-primary text-white">-->
+<!--            <img class="card-img-top d-block mx-auto rounded-3" src="image\Hongkongdoll.webp" alt="玩偶姐姐"-->
+<!--                 style="width:80%">-->
+<!--            <div class="card-body">-->
+<!--                <h4 class="card-title">玩偶姐姐</h4>-->
+<!--                <p class="card-text">不要998，不要888，只需要88，可爱女优带回家</p>-->
+<!--                <a href="#" class="btn btn-light">Buy</a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="col-sm-3">-->
+<!--        <div class="card pt-3 bg-primary text-white">-->
+<!--            <img class="card-img-top d-block mx-auto rounded-3" src="image\Hongkongdoll.webp" alt="玩偶姐姐"-->
+<!--                 style="width:80%">-->
+<!--            <div class="card-body">-->
+<!--                <h4 class="card-title">玩偶姐姐</h4>-->
+<!--                <p class="card-text">不要998，不要888，只需要88，可爱女优带回家</p>-->
+<!--                <a href="#" class="btn btn-light">Buy</a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="col-sm-3">-->
+<!--        <div class="card pt-3 bg-primary text-white">-->
+<!--            <img class="card-img-top d-block mx-auto rounded-3" src="image\Hongkongdoll.webp" alt="玩偶姐姐"-->
+<!--                 style="width:80%">-->
+<!--            <div class="card-body">-->
+<!--                <h4 class="card-title">玩偶姐姐</h4>-->
+<!--                <p class="card-text">不要998，不要888，只需要88，可爱女优带回家</p>-->
+<!--                <a href="#" class="btn btn-light">Buy</a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="col-sm-3">-->
+<!--        <div class="card pt-3 bg-primary text-white">-->
+<!--            <img class="card-img-top d-block mx-auto rounded-3" src="image\Hongkongdoll.webp" alt="玩偶姐姐"-->
+<!--                 style="width:80%">-->
+<!--            <div class="card-body">-->
+<!--                <h4 class="card-title">玩偶姐姐</h4>-->
+<!--                <p class="card-text">不要998，不要888，只需要88，可爱女优带回家</p>-->
+<!--                <a href="#" class="btn btn-light">Buy</a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!-- 已移除重复的轮播控制按钮 -->
+</div>
+<div id="productDiv">
+
+</div>
+<script>
+    $(document).on('click','#signOutBtn', function(e){
+        localStorage.removeItem('token');
+        $('#noLoginDiv').show();
+        $('#loginDiv').hide();
+    });
+
+    $('#noLoginDiv').show();
+    $('#loginDiv').hide();
+
+    checkUserInfo();
+
+    function checkUserInfo() {
+        $.ajax({
+            url: 'http://localhost:8000/user/getUserInfo',
+            type: 'GET',
+            headers: {
+                Authorization: 'Bearer ' + localStorage.getItem('token'),
+            },
+            success: function (data) {
+                if (data.code == 200) {
+                    $('#noLoginDiv').hide();
+                    $('#loginDiv').show();
+                    $('#loginDiv a strong').html(data.data.nickName);
+                    $('#loginDiv a img').attr('src', data.data.avatar);
+                }
+            },
+            error: function (error) {
+                $('#noLoginDiv').show();
+                $('#loginDiv').hide();
+            }
+        });
+    }
+
+    $('#keywords').on('keypress', function (e) {
+        if (e.which == 13) {
+            getProductList();
+        }
+    });
+
+    function getProductList() {
+        $.ajax({
+            url: 'http://localhost:8000/product/getList',
+            type: 'GET',
+            data: {
+                keywords: $('#keywords').val(),
+            },
+            success: function (data) {
+                if (data.code == 200) {
+                    createProductHTML(data.data);
+                }
+            },
+            error: function (msg) {
+                alert(msg);
+            }
+        });
+    }
+
+    getProductList();
+
+    function createProductHTML(productList) {
+        $('#productDiv').html('');
+        let productListHtml = '';
+        for (let i = 0; i < productList.length; i++) {
+            let product = productList[i];
+            if (i == 0 || i % 4 == 0) {
+                if (i != 0) {
+                    productListHtml += '</div>';
+                }
+                productListHtml += '<div class="row mt-3 mx-5">';
+            }
+            productListHtml += createColHTML(product);
+        }
+        productListHtml += '</div>';
+        $('#productDiv').append(productListHtml);
+    }
+
+    function createColHTML(product) {
+        let intro = product.intro || "";
+        intro = intro.substring(0, 50) + '...';
+        return '<div class="col-3">\n' +
+            '<div class="card pt-4 glass-card">\n' +
+            '<img class="card-img-top d-block mx-auto rounded-5" src="' + product.imageUrl + '" style="width:80%">\n'
+            +
+            '<div class="card-body">\n' +
+            '<h4 class="card-title">' + product.pname + '</h4>\n' +
+            '<p class="card-text">' + intro + '</p>\n' +
+            '<a href="#" class="btn btn-primary">Add to shop</a>\n' +
+            '<a href="#" class="btn btn-success">Buy</a>\n' +
+            '</div>\n' +
+            '</div>\n' +
+            '</div>'
+    }
+
+</script>
+</body>
+</html>

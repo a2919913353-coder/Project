@@ -1,0 +1,867 @@
+<style>
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+        background-color: #f1f8f5;
+        border-bottom: 1px solid rgba(25, 135, 84, 0.1);
+        font-weight: 600;
+        color: #114232;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(25, 135, 84, 0.05);
+    }
+
+    .table thead th {
+        background-color: #114232;
+        color: white;
+        font-weight: 500;
+        border: none;
+    }
+
+    .nav-pills .nav-link {
+        color: #114232;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #198754;
+        color: white;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        margin-top: 10px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+    <div>
+        <h3 class="fw-bold text-dark m-0"><i class="bi bi-award me-2 text-success"></i>Player Skill Assessment</h3>
+    </div>
+</div>
+
+<ul class="nav nav-pills mb-4 shadow-sm bg-white p-2 rounded" id="skillTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active px-4" id="skill-list-tab" data-bs-toggle="tab" data-bs-target="#skill-list-fragment" type="button" role="tab">
+            <i class="bi bi-table me-2"></i>Skill Profiles Record
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4" id="skill-add-tab" data-bs-toggle="tab" data-bs-target="#skill-add-fragment" type="button" role="tab">
+            <i class="bi bi-plus-circle me-2"></i>Add New Assessment
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="skillTabsContent">
+
+    <div class="tab-pane fade show active" id="skill-list-fragment" role="tabpanel">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white text-success border-success"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control border-success" id="searchInput" placeholder="Search by Player Name, Position or Skill...">
+                            <button class="btn btn-success" type="button" onclick="searchSkills()">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th style="width: 25%;">Profile Details</th>
+                            <th style="width: 20%;">Main Skill Assessed</th>
+                            <th style="width: 40%;">Sub-Skill & Scoring</th>
+                            <th class="text-center" style="width: 15%;">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="skillTableBody">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Loading...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="skill-add-fragment" role="tabpanel">
+        <div class="card col-xl-9 col-lg-12 mx-auto">
+            <div class="card-header py-3 fs-5"><i class="bi bi-person-fill-add me-2 text-success"></i>Create Player Skill Profile</div>
+            <div class="card-body p-4">
+                <form id="addSkillForm">
+
+                    <div class="fw-bold border-bottom pb-2 mb-3 text-success">Step 1: Player & Profile Details</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Player (Member)</label>
+                            <select class="form-select border-success" id="addMemberId" required>
+                                <option value="" selected disabled>Select Player...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Profile Date</label>
+                            <input type="date" class="form-control border-success" id="addProfileDate" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Player Position</label>
+                            <select class="form-select border-success" id="addPosition" required>
+                                <option value="" selected disabled>Select Position...</option>
+                                <option value="Prop">Prop</option>
+                                <option value="Hooker">Hooker</option>
+                                <option value="Back Row">Back Row</option>
+                                <option value="Full back">Full back</option>
+                                <option value="2nd Row">2nd Row</option>
+                                <option value="Scrum-half">Scrum-half</option>
+                                <option value="Fly-half">Fly-half</option>
+                                <option value="Centre">Centre</option>
+                                <option value="Wing">Wing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fw-bold border-bottom pb-2 mb-3 mt-4 text-success">Step 2: Skill Category Selection</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-success">Main Category</label>
+                            <select class="form-select border-success fw-bold" id="addMainCategory" onchange="onMainCatChange('add')" required>
+                                <option value="" selected disabled>Select Category...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6" id="addSubCatContainer" style="display: none;">
+                            <label class="form-label text-primary">Sub Category</label>
+                            <select class="form-select border-primary fw-bold" id="addSubCategory" onchange="onSubCatChange('add')" required>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fw-bold border-bottom pb-2 mb-3 mt-4 text-success">Step 3: Sub-Skill Scoring</div>
+
+                    <div class="col-12 text-muted fst-italic p-4 bg-light rounded text-center border" id="addPlaceholderText">
+                        <i class="bi bi-info-circle me-2"></i>Please select a Main Category and a Sub Category above to reveal the scoring section.
+                    </div>
+
+                    <div class="row g-3" id="addScoringArea" style="display: none;">
+                        <div class="col-md-3">
+                            <label class="form-label text-dark" id="addScoreLabel">Score</label>
+                            <div class="input-group input-group-sm w-75">
+                                <button class="btn btn-outline-secondary" type="button" onclick="decrementScore('add')">-</button>
+                                <input type="number" class="form-control text-center fw-bold text-success" id="addScoreValue" value="3" min="1" max="5" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="incrementScore('add')">+</button>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label text-dark">Observations & Comments</label>
+                            <input type="text" class="form-control form-control-sm" id="addCommValue" placeholder="Enter comments regarding execution...">
+                        </div>
+                    </div>
+
+                    <hr class="text-muted mt-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="reset" class="btn btn-light border" onclick="resetAddForm()">Clear Form</button>
+                        <button type="button" class="btn btn-success px-4" onclick="submitAddForm()"><i class="bi bi-save me-1"></i> Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View latest assessment detail -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-eye me-2"></i>Assessment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6"><strong>Player:</strong> <span id="viewPlayerName"></span></div>
+                    <div class="col-md-6"><strong>Coach:</strong> <span id="viewCoachName"></span></div>
+                    <div class="col-md-6"><strong>Profile Date:</strong> <span id="viewAssessDate"></span></div>
+                    <div class="col-md-6"><strong>Position:</strong> <span id="viewPosition"></span></div>
+                    <div class="col-md-6"><strong>Main Category:</strong> <span id="viewMainCategory"></span></div>
+                    <div class="col-md-6"><strong>Sub Skill:</strong> <span id="viewSubSkill"></span></div>
+                    <div class="col-md-6"><strong>Score:</strong> <span id="viewSkillLevel"></span></div>
+                    <div class="col-md-12"><strong>Comments:</strong><br><span id="viewComments" class="text-muted"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-pencil-square me-2"></i>Update Skill Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <input type="hidden" id="editMemberId">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2" id="editPlayerHeading">Player: </h5>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-dark mt-0">Profile Date</label>
+                            <input type="date" class="form-control form-control-sm" id="editProfileDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-dark mt-0">Position</label>
+                            <select class="form-select form-select-sm" id="editPosition" required>
+                                <option value="Prop">Prop</option>
+                                <option value="Hooker">Hooker</option>
+                                <option value="Back Row">Back Row</option>
+                                <option value="Full back">Full back</option>
+                                <option value="2nd Row">2nd Row</option>
+                                <option value="Scrum-half">Scrum-half</option>
+                                <option value="Fly-half">Fly-half</option>
+                                <option value="Centre">Centre</option>
+                                <option value="Wing">Wing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-success mt-0">Main Category</label>
+                            <select class="form-select form-select-sm border-success fw-bold" id="editMainCategory" onchange="onMainCatChange('edit')">
+                                <option value="" disabled>Select Category...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="editSubCatContainer" style="display: none;">
+                            <label class="form-label text-primary mt-0">Sub Category</label>
+                            <select class="form-select form-select-sm border-primary fw-bold" id="editSubCategory" onchange="onSubCatChange('edit')">
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3" id="editScoringArea" style="display: none;">
+                        <div class="col-md-4">
+                            <label class="form-label text-dark" id="editScoreLabel">Score</label>
+                            <div class="input-group input-group-sm w-75">
+                                <button class="btn btn-outline-secondary" type="button" onclick="decrementScore('edit')">-</button>
+                                <input type="number" class="form-control text-center fw-bold text-success" id="editScoreValue" min="1" max="5" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="incrementScore('edit')">+</button>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label text-dark">Observations & Comments</label>
+                            <input type="text" class="form-control form-control-sm" id="editCommValue">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success px-4" onclick="saveEdit()"><i class="bi bi-save me-1"></i> Update Profile</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-clock-history me-2"></i>Assessment History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <h5 class="fw-bold text-dark mb-3" id="historyPlayerHeading">Player History</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Position</th>
+                            <th>Main Category</th>
+                            <th>Sub Skill</th>
+                            <th>Score</th>
+                            <th>Coach</th>
+                            <th>Comments</th>
+                        </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Loading...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Skill Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-trash text-danger" style="font-size: 4rem;"></i>
+                <h4 class="mt-3">Are you sure?</h4>
+                <p class="text-muted">You are about to delete the profile for <strong id="deletePlayerName" class="text-dark"></strong>.<br> This action cannot be undone.</p>
+                <input type="hidden" id="deleteId">
+            </div>
+            <div class="modal-footer border-0 d-flex justify-content-center bg-light">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger px-4" onclick="confirmDelete()">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        window.API_BASE = window.API_BASE || 'http://localhost:8100';
+        window.TOKEN_KEY = window.TOKEN_KEY || 'token';
+
+        let allAssessments = [];
+        let skillTree = {};
+        let permission = {
+            canView: false,
+            canManage: false,
+            canDelete: false
+        };
+
+        let skillEditModal = null;
+        let skillDeleteModal = null;
+        let skillViewModal = null;
+        let skillHistoryModal = null;
+        let skillPageInitialized = false;
+
+        function getToken() {
+            return localStorage.getItem(window.TOKEN_KEY) || sessionStorage.getItem(window.TOKEN_KEY) || '';
+        }
+
+        function authHeaders(xhr) {
+            const token = getToken();
+            if (token) {
+                xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            }
+        }
+
+        function getErrorMessage(xhr, defaultMsg = 'Operation failed') {
+            if (xhr.responseJSON) return xhr.responseJSON.msg || xhr.responseJSON.message || defaultMsg;
+            if (xhr.responseText) return xhr.responseText;
+            return defaultMsg;
+        }
+
+        function applyPermissionUI() {
+            if (!permission.canView) {
+                document.getElementById('skillTabs').style.display = 'none';
+                document.getElementById('skillTabsContent').innerHTML = `
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-shield-lock text-danger" style="font-size: 3rem;"></i>
+                            <h4 class="mt-3 text-danger">Access Denied</h4>
+                            <p class="text-muted mb-0">You do not have permission to access Skill Assessment.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const addTab = document.getElementById('skill-add-tab');
+            if (addTab) {
+                addTab.style.display = permission.canManage ? '' : 'none';
+            }
+        }
+
+        function loadPermission() {
+            return $.ajax({
+                url: `${window.API_BASE}/skill/myPermission`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        permission = res.data || permission;
+                        applyPermissionUI();
+                    } else {
+                        alert(res.msg || 'Failed to load permission.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load permission.'));
+                }
+            });
+        }
+
+        function loadPlayers() {
+            return $.ajax({
+                url: `${window.API_BASE}/skill/playerOptions`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    const addSelect = document.getElementById('addMemberId');
+                    addSelect.innerHTML = '<option value="" selected disabled>Select Player...</option>';
+
+                    if (!(res.code === 200 || res.code === 0 || res.success === true)) return;
+
+                    (res.data || []).forEach(player => {
+                        const name = `${player.foreName || ''} ${player.surName || ''}`.trim();
+                        addSelect.innerHTML += `<option value="${player.id}">${name}</option>`;
+                    });
+                }
+            });
+        }
+
+        function loadSkillTree() {
+            return $.ajax({
+                url: `${window.API_BASE}/skill/skillTree`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true)) return;
+                    skillTree = res.data || {};
+
+                    const addMain = document.getElementById('addMainCategory');
+                    const editMain = document.getElementById('editMainCategory');
+
+                    addMain.innerHTML = '<option value="" selected disabled>Select Category...</option>';
+                    editMain.innerHTML = '<option value="" disabled>Select Category...</option>';
+
+                    Object.keys(skillTree).forEach(cat => {
+                        addMain.innerHTML += `<option value="${cat}">${cat}</option>`;
+                        editMain.innerHTML += `<option value="${cat}">${cat}</option>`;
+                    });
+                }
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('skillTableBody');
+            if (!tbody) return;
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">No assessments found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => {
+                const badgeColor = item.skillLevel <= 2 ? 'bg-danger' : (item.skillLevel === 3 ? 'bg-warning text-dark' : 'bg-success');
+
+                let buttons = '';
+
+                if (permission.canView) {
+                    buttons += `<button class="btn btn-sm btn-outline-secondary me-1 mb-1" onclick="openView('${String(item.id)}')" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>`;
+
+                    buttons += `<button class="btn btn-sm btn-outline-info me-1 mb-1" onclick="openHistory('${String(item.memberId)}', '${(item.playerName || '').replace(/'/g, "\\'")}')" title="History">
+                                    <i class="bi bi-clock-history"></i>
+                                </button>`;
+                }
+
+                if (permission.canManage) {
+                    buttons += `<button class="btn btn-sm btn-outline-primary me-1 mb-1" onclick="openEdit('${String(item.id)}')" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>`;
+                }
+
+                if (permission.canDelete) {
+                    buttons += `<button class="btn btn-sm btn-outline-danger me-1 mb-1" onclick="openDelete('${String(item.id)}', '${(item.playerName || '').replace(/'/g, "\\'")}')" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>`;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <strong class="fs-6 text-dark">${item.playerName || ''}</strong><br>
+                            <span class="text-muted small"><i class="bi bi-calendar-event me-1"></i>${item.assessDate ? String(item.assessDate).substring(0, 10) : ''}</span><br>
+                            <span class="text-muted small"><i class="bi bi-person-badge me-1"></i>Pos: <strong>${item.position || 'N/A'}</strong></span><br>
+                            <span class="text-muted small"><i class="bi bi-person-workspace me-1"></i>Coach: <strong>${item.coachName || ''}</strong></span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 fs-6">${item.mainCategory || ''}</span>
+                        </td>
+                        <td>
+                            <div>
+                                <strong>${item.subSkill || ''}:</strong>
+                                <span class="badge ${badgeColor} ms-1">${item.skillLevel}/5</span><br>
+                                <span class="text-muted small"><i class="bi bi-chat-quote me-1"></i>${item.comments || 'No comments.'}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">${buttons}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadAssessments() {
+            $.ajax({
+                url: `${window.API_BASE}/skill/getList`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        allAssessments = res.data || [];
+                        renderTable(allAssessments);
+                    } else {
+                        alert(res.msg || 'Failed to load assessments.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load assessments.'));
+                }
+            });
+        }
+
+        window.searchSkills = function() {
+            const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            if (!q) {
+                renderTable(allAssessments);
+                return;
+            }
+
+            const filtered = allAssessments.filter(a =>
+                (a.playerName || '').toLowerCase().includes(q) ||
+                (a.position || '').toLowerCase().includes(q) ||
+                (a.mainCategory || '').toLowerCase().includes(q) ||
+                (a.subSkill || '').toLowerCase().includes(q)
+            );
+            renderTable(filtered);
+        };
+
+        window.onMainCatChange = function(prefix, forceSubSkillId = null) {
+            const mainCat = document.getElementById(`${prefix}MainCategory`).value;
+            const subSelect = document.getElementById(`${prefix}SubCategory`);
+            const subBox = document.getElementById(`${prefix}SubCatContainer`);
+            const scoringArea = document.getElementById(`${prefix}ScoringArea`);
+            const placeholder = document.getElementById(`${prefix}PlaceholderText`);
+
+            subSelect.innerHTML = '';
+            if (!mainCat || !skillTree[mainCat]) {
+                subBox.style.display = 'none';
+                scoringArea.style.display = 'none';
+                if (placeholder) placeholder.style.display = '';
+                return;
+            }
+
+            subSelect.innerHTML = '<option value="" selected disabled>Select Sub Category...</option>';
+            skillTree[mainCat].forEach(skill => {
+                subSelect.innerHTML += `<option value="${skill.id}">${skill.name}</option>`;
+            });
+
+            subBox.style.display = '';
+            scoringArea.style.display = 'none';
+            if (placeholder) placeholder.style.display = '';
+
+            if (forceSubSkillId) {
+                subSelect.value = String(forceSubSkillId);
+                window.onSubCatChange(prefix);
+            }
+        };
+
+        window.onSubCatChange = function(prefix) {
+            const subValue = document.getElementById(`${prefix}SubCategory`).value;
+            const scoringArea = document.getElementById(`${prefix}ScoringArea`);
+            const placeholder = document.getElementById(`${prefix}PlaceholderText`);
+
+            if (!subValue) {
+                scoringArea.style.display = 'none';
+                if (placeholder) placeholder.style.display = '';
+                return;
+            }
+
+            scoringArea.style.display = '';
+            if (placeholder) placeholder.style.display = 'none';
+        };
+
+        window.incrementScore = function(prefix) {
+            const input = document.getElementById(`${prefix}ScoreValue`);
+            let value = Number(input.value || 1);
+            if (value < 5) value++;
+            input.value = value;
+        };
+
+        window.decrementScore = function(prefix) {
+            const input = document.getElementById(`${prefix}ScoreValue`);
+            let value = Number(input.value || 1);
+            if (value > 1) value--;
+            input.value = value;
+        };
+
+        window.resetAddForm = function() {
+            document.getElementById('addSkillForm').reset();
+            document.getElementById('addSubCatContainer').style.display = 'none';
+            document.getElementById('addScoringArea').style.display = 'none';
+            document.getElementById('addPlaceholderText').style.display = '';
+            document.getElementById('addScoreValue').value = 3;
+        };
+
+        window.submitAddForm = function() {
+            const payload = {
+                memberId: document.getElementById('addMemberId').value,
+                assessDate: document.getElementById('addProfileDate').value,
+                position: document.getElementById('addPosition').value,
+                skillId: document.getElementById('addSubCategory').value,
+                skillLevel: Number(document.getElementById('addScoreValue').value),
+                comments: document.getElementById('addCommValue').value
+            };
+
+            $.ajax({
+                url: `${window.API_BASE}/skill/add`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Assessment saved successfully.');
+                        resetAddForm();
+                        loadAssessments();
+                    } else {
+                        alert(res.msg || 'Add failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Add failed.'));
+                }
+            });
+        };
+
+        window.openView = function(id) {
+            if (!permission.canView) {
+                alert('You do not have permission to view details.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/skill/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load detail.');
+                        return;
+                    }
+
+                    const item = res.data;
+                    document.getElementById('viewPlayerName').innerText = item.playerName || '';
+                    document.getElementById('viewCoachName').innerText = item.coachName || '';
+                    document.getElementById('viewAssessDate').innerText = item.assessDate ? String(item.assessDate).substring(0, 10) : '';
+                    document.getElementById('viewPosition').innerText = item.position || '';
+                    document.getElementById('viewMainCategory').innerText = item.mainCategory || '';
+                    document.getElementById('viewSubSkill').innerText = item.subSkill || '';
+                    document.getElementById('viewSkillLevel').innerText = `${item.skillLevel || ''}/5`;
+                    document.getElementById('viewComments').innerText = item.comments || 'No comments.';
+
+                    skillViewModal.show();
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load detail.'));
+                }
+            });
+        };
+
+        window.openHistory = function(memberId, playerName) {
+            if (!permission.canView) {
+                alert('You do not have permission to view history.');
+                return;
+            }
+
+            document.getElementById('historyPlayerHeading').innerText = `History: ${playerName || ''}`;
+            document.getElementById('historyTableBody').innerHTML =
+                `<tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>`;
+
+            $.ajax({
+                url: `${window.API_BASE}/skill/history`,
+                type: 'GET',
+                data: { memberId: String(memberId) },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true)) {
+                        alert(res.msg || 'Failed to load history.');
+                        return;
+                    }
+
+                    const list = res.data || [];
+                    const tbody = document.getElementById('historyTableBody');
+
+                    if (list.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No history found.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = list.map(item => `
+                            <tr>
+                                <td>${item.assessDate ? String(item.assessDate).substring(0, 10) : ''}</td>
+                                <td>${item.position || ''}</td>
+                                <td>${item.mainCategory || ''}</td>
+                                <td>${item.subSkill || ''}</td>
+                                <td><span class="badge bg-success">${item.skillLevel || ''}/5</span></td>
+                                <td>${item.coachName || ''}</td>
+                                <td>${item.comments || 'No comments.'}</td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    skillHistoryModal.show();
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load history.'));
+                }
+            });
+        };
+
+        window.openEdit = function(id) {
+            $.ajax({
+                url: `${window.API_BASE}/skill/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load assessment detail.');
+                        return;
+                    }
+
+                    const item = res.data;
+                    document.getElementById('editId').value = item.id || '';
+                    document.getElementById('editMemberId').value = item.memberId || '';
+                    document.getElementById('editPlayerHeading').innerText = `Player: ${item.playerName || ''}`;
+                    document.getElementById('editProfileDate').value = item.assessDate ? String(item.assessDate).substring(0, 10) : '';
+                    document.getElementById('editPosition').value = item.position || '';
+                    document.getElementById('editMainCategory').value = item.mainCategory || '';
+                    onMainCatChange('edit', item.skillId);
+                    document.getElementById('editScoreValue').value = item.skillLevel || 3;
+                    document.getElementById('editCommValue').value = item.comments || '';
+
+                    skillEditModal.show();
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load assessment detail.'));
+                }
+            });
+        };
+
+        window.saveEdit = function() {
+            const payload = {
+                id: document.getElementById('editId').value,
+                memberId: document.getElementById('editMemberId').value,
+                assessDate: document.getElementById('editProfileDate').value,
+                position: document.getElementById('editPosition').value,
+                skillId: document.getElementById('editSubCategory').value,
+                skillLevel: Number(document.getElementById('editScoreValue').value),
+                comments: document.getElementById('editCommValue').value
+            };
+
+            $.ajax({
+                url: `${window.API_BASE}/skill/update`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Assessment updated successfully.');
+                        skillEditModal.hide();
+                        loadAssessments();
+                    } else {
+                        alert(res.msg || 'Update failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Update failed.'));
+                }
+            });
+        };
+
+        window.openDelete = function(id, playerName) {
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deletePlayerName').innerText = playerName || '';
+            skillDeleteModal.show();
+        };
+
+        window.confirmDelete = function() {
+            const id = document.getElementById('deleteId').value;
+            $.ajax({
+                url: `${window.API_BASE}/skill/delete?id=${encodeURIComponent(id)}`,
+                type: 'DELETE',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Assessment deleted successfully.');
+                        skillDeleteModal.hide();
+                        loadAssessments();
+                    } else {
+                        alert(res.msg || 'Delete failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Delete failed.'));
+                }
+            });
+        };
+
+        window.initSkillListPage = function() {
+            if (!skillEditModal) {
+                skillEditModal = new bootstrap.Modal(document.getElementById('editModal'));
+            }
+            if (!skillDeleteModal) {
+                skillDeleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            }
+            if (!skillViewModal) {
+                skillViewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+            }
+            if (!skillHistoryModal) {
+                skillHistoryModal = new bootstrap.Modal(document.getElementById('historyModal'));
+            }
+
+            if (skillPageInitialized) {
+                loadAssessments();
+                return;
+            }
+
+            skillPageInitialized = true;
+
+            $.when(loadPermission(), loadPlayers(), loadSkillTree()).done(function() {
+                if (permission.canView) {
+                    loadAssessments();
+                }
+            });
+        };
+
+        $(function() {
+            window.initSkillListPage();
+        });
+    })();
+</script>

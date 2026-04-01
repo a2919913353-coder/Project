@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Password Recovery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            /* Matches the login page background */
+            background: radial-gradient(1200px 800px at 10% 10%,
+            #c084fc33, transparent 60%),
+            radial-gradient(1000px 700px at 90% 20%, #60a5fa33, transparent 60%),
+            linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #db2777 100%);
+            background-attachment: fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Glassmorphism effect for the center card */
+        .glass-card {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* Logo icon effect */
+        .brand-badge {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* Step control */
+        .step-section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .step-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mock email styling */
+        .email-preview {
+            border: 1px solid #e0e0e0;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .email-meta {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-11 col-lg-5 col-md-7 col-sm-9">
+            <div class="card shadow glass-card border-0">
+                <div class="card-body p-5">
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="brand-badge"><i class="bi bi-shield-lock-fill fs-4"></i></div>
+                        <div>
+                            <h1 class="h4 fw-semibold mb-0">Account Recovery</h1>
+                            <p class="text-body-secondary mb-0 small">Simply Rugby Member System</p>
+                        </div>
+                    </div>
+
+                    <div id="step1" class="step-section active">
+                        <p class="text-body-secondary small mb-4">
+                            Please enter your registered <strong>SRU ID (Email)</strong>. We will send you a secure link to reset your password.
+                        </p>
+                        <form onsubmit="return false;">
+                            <div class="form-floating mb-4">
+                                <input type="email" class="form-control" id="inputEmail" placeholder="name@example.com" value="kun.chen@simplyrugby.net" required>
+                                <label for="inputEmail"><i class="bi bi-envelope me-1"></i>Email/SRU</label>
+                            </div>
+                            <button class="btn btn-primary w-100 py-2 mb-3" onclick="simulateSending()">
+                                <span id="btnText"><i class="bi bi-send me-1"></i>Send Recovery Link</span>
+                                <div id="btnLoader" class="spinner-border spinner-border-sm text-light d-none ms-2"></div>
+                            </button>
+                            <div class="text-center">
+                                <a href="login_bootstrap.html" class="small link-light link-underline-opacity-0 link-underline-opacity-100-hover">
+                                    <i class="bi bi-arrow-left me-1"></i>Back to Login
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="step2" class="step-section text-center">
+                        <div class="mb-3 text-success">
+                            <i class="bi bi-check-circle-fill" style="font-size: 4rem;"></i>
+                        </div>
+                        <h4 class="fw-bold">Check Your Email</h4>
+                        <p class="text-body-secondary">We have sent password reset instructions to:</p>
+                        <p class="fw-bold fs-5" id="displayEmail">user@example.com</p>
+
+                        <div class="alert alert-light border small mt-4 bg-transparent text-body-secondary">
+                            <i class="bi bi-info-circle me-1"></i> Did not receive the email? Check your spam folder.
+                        </div>
+
+                        <hr class="my-4 text-white-50">
+
+                        <button class="btn btn-outline-light w-100" data-bs-toggle="modal" data-bs-target="#fakeEmailModal">
+                            <i class="bi bi-envelope-open me-2"></i>[Simulation: Open Inbox]
+                        </button>
+                    </div>
+
+                    <div id="step3" class="step-section">
+                        <p class="text-body-secondary small mb-4">Your identity has been verified. Please create a strong password.</p>
+
+                        <form onsubmit="return false;">
+                            <div class="form-floating mb-3">
+                                <input type="password" class="form-control" id="newPassword" placeholder="Minimum 8 characters" required>
+                                <label for="newPassword"><i class="bi bi-key me-1"></i>New Password</label>
+                            </div>
+                            <div class="form-floating mb-4">
+                                <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required>
+                                <label for="confirmPassword"><i class="bi bi-key-fill me-1"></i>Confirm Password</label>
+                            </div>
+                            <button class="btn btn-primary w-100 py-2" onclick="finishReset()">
+                                Update Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="step4" class="step-section text-center">
+                        <div class="mb-3 text-primary">
+                            <div class="spinner-grow" role="status" style="width: 3rem; height: 3rem;">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold">Password Updated!</h4>
+                        <p class="text-body-secondary">Redirecting to login page...</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fakeEmailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title"><i class="bi bi-envelope me-2"></i>Mock Inbox View</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-light text-dark">
+                <div class="email-preview">
+                    <div class="email-meta">
+                        <strong>From:</strong> support@simplyrugby.net<br>
+                        <strong>To:</strong> <span id="modalEmailDisplay"></span><br>
+                        <strong>Subject:</strong> Action Required: Reset Your Password
+                    </div>
+                    <p>Hi there,</p>
+                    <p>We received a request to reset the password for your Simply Rugby account associated with this email address.</p>
+                    <p>Click the secure link below to proceed:</p>
+
+                    <div class="text-center my-4">
+                        <button class="btn btn-danger px-4" onclick="clickEmailLink()">
+                            Reset Password
+                        </button>
+                    </div>
+
+                    <p class="small text-muted mt-4 border-top pt-2">
+                        If you didn't request this change, you can safely ignore this email.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Logic control script
+
+    // 1. Simulate sending
+    function simulateSending() {
+        const email = document.getElementById('inputEmail').value;
+        if(!email) { alert("Please enter your SRU Email."); return; }
+
+        // Loading animation
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        btnText.innerHTML = "Verifying...";
+        btnLoader.classList.remove('d-none');
+
+        // Simulate server delay
+        setTimeout(() => {
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+
+            document.getElementById('displayEmail').innerText = email;
+            document.getElementById('modalEmailDisplay').innerText = email;
+        }, 1500);
+    }
+
+    // 2. Simulate clicking the email link
+    function clickEmailLink() {
+        const modalEl = document.getElementById('fakeEmailModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step3').classList.add('active');
+    }
+
+    // 3. Finish reset
+    function finishReset() {
+        document.getElementById('step3').classList.remove('active');
+        document.getElementById('step4').classList.add('active');
+
+        // Redirect to login
+        setTimeout(() => {
+            window.location.href = "login_bootstrap.html";
+        }, 2000);
+    }
+</script>
+</body>
+</html>

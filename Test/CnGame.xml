@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="CnGame.xsl"?>
+<CnGame>
+    <!-- Team 1 -->
+    <Opponent id="OP001">
+        <TeamName>Shanghai Sharks</TeamName>
+        <Coach>
+            <CoachName>William King</CoachName>
+            <Age>45</Age>
+            <Experience>20</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Zhao Liang"/>
+            <Assistant name="Sun Hao"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R101">Tactics Room</room>
+            <room id="R102">Strength Training Hall</room>
+        </rooms>
+    </Opponent>
+
+    <!-- Team 2 -->
+    <Opponent id="OP002">
+        <TeamName>Beijing Tigers</TeamName>
+        <Coach>
+            <CoachName>Michael Lee</CoachName>
+            <Age>50</Age>
+            <Experience>25</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Kevin Liu"/>
+            <Assistant name="Helen Qian"/>
+            <Assistant name="Joe Yan"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R201">Video Review Room</room>
+            <room id="R202">Recovery Center</room>
+        </rooms>
+    </Opponent>
+
+    <!-- Team 3 -->
+    <Opponent id="OP003">
+        <TeamName>Guangzhou Eagles</TeamName>
+        <Coach>
+            <CoachName>Jason Chen</CoachName>
+            <Age>42</Age>
+            <Experience>18</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Tom Tang"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R301">Media Room</room>
+            <room id="R302">Locker Room</room>
+        </rooms>
+    </Opponent>
+
+    <!-- Team 4 -->
+    <Opponent id="OP004">
+        <TeamName>Shenzhen Hawks</TeamName>
+        <Coach>
+            <CoachName>David Liu</CoachName>
+            <Age>39</Age>
+            <Experience>12</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Ray Wang"/>
+            <Assistant name="Anna Huang"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R401">Fitness Lab</room>
+            <room id="R402">Conference Hall</room>
+            <room id="R403">Dining Area</room>
+        </rooms>
+    </Opponent>
+
+    <!-- Team 5 -->
+    <Opponent id="OP005">
+        <TeamName>Chengdu Lions</TeamName>
+        <Coach>
+            <CoachName>Frank Zhang</CoachName>
+            <Age>47</Age>
+            <Experience>22</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Victor Wei"/>
+            <Assistant name="Leo Lin"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R501">Press Hall</room>
+            <room id="R502">Lounge Area</room>
+        </rooms>
+    </Opponent>
+
+    <!-- Team 6 -->
+    <Opponent id="OP006">
+        <TeamName>Nanjing Dragons</TeamName>
+        <Coach>
+            <CoachName>Nick Zhou</CoachName>
+            <Age>41</Age>
+            <Experience>16</Experience>
+        </Coach>
+        <AssistantCoaches>
+            <Assistant name="Chris Qian"/>
+            <Assistant name="Alan Wu"/>
+            <Assistant name="Mindy Zheng"/>
+        </AssistantCoaches>
+        <rooms>
+            <room id="R601">Analytics Room</room>
+            <room id="R602">Equipment Room</room>
+            <room id="R603">Recreation Zone</room>
+        </rooms>
+    </Opponent>
+</CnGame>

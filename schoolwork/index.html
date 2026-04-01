@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Band App - Demo</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+    <!-- Main Menu -->
+    <section id="screen-main" class="screen">
+        <h1>Main Menu</h1>
+        <div class="menu-buttons">
+            <button id="btnBiography" class="big-btn">Biography</button>
+            <button id="btnMusic" class="big-btn">Music</button>
+            <button id="btnSlideshow" class="big-btn">Slideshow</button>
+        </div>
+    </section>
+
+    <!-- Biographies Screen -->
+    <section id="screen-bios" class="screen hidden">
+        <header class="screen-header">
+            <button class="back-btn" data-target="screen-main">←</button>
+            <h2>Biographies</h2>
+        </header>
+        <div class="bio-list" id="bioList">
+            <!-- dynamically populated -->
+        </div>
+    </section>
+
+    <!-- Single Biography Screen -->
+    <section id="screen-bio" class="screen hidden">
+        <header class="screen-header">
+            <button class="back-btn" data-target="screen-bios">←</button>
+            <h2>Biography</h2>
+        </header>
+
+        <div class="bio-card">
+            <img id="bioImg" src="" alt="member" />
+            <div class="bio-controls">
+                <label for="bioSelect">Choose member:</label>
+                <select id="bioSelect"></select>
+            </div>
+            <div class="bio-text" id="bioText">
+                <!-- long text, scrollable -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Music Screen -->
+    <section id="screen-music" class="screen hidden">
+        <header class="screen-header">
+            <button class="back-btn" data-target="screen-main">←</button>
+            <h2>Music</h2>
+        </header>
+
+        <div class="music-panel">
+            <label for="songSelector">Select Song:</label>
+            <select id="songSelector"></select>
+            <div class="music-controls">
+                <button id="playBtn">Play</button>
+                <button id="pauseBtn">Pause</button>
+            </div>
+            <audio id="player" controls></audio>
+        </div>
+    </section>
+
+    <!-- Slideshow Screen -->
+    <section id="screen-slideshow" class="screen hidden">
+        <header class="screen-header">
+            <button class="back-btn" data-target="screen-main">←</button>
+            <h2>Slideshow</h2>
+        </header>
+
+        <div class="slideshow-wrap">
+            <img id="slideshowImg" src="" alt="slideshow" />
+            <div class="slideshow-controls">
+                <button id="startSlide">Start</button>
+                <button id="stopSlide">Stop</button>
+                <button id="shuffleSlide">Shuffle</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

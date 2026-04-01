@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Full System Sitemap</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ============ 左侧菜单栏样式 ============ */
+        .sidebar {
+            width: 300px; /*稍微宽一点，方便显示长文字*/
+            min-height: 100vh;
+            background-color: #212529;
+            color: white;
+            border-right: 1px solid #444;
+        }
+
+        /* 菜单链接样式 */
+        .nav-link {
+            color: rgba(255,255,255,.8);
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+        }
+        .nav-link:hover { color: #fff; background-color: rgba(255,255,255,0.1); }
+        .nav-link.active { background-color: #0d6efd; color: white; }
+
+        /* 二级菜单样式 (默认展开) */
+        .submenu {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+            background-color: rgba(0,0,0,0.2); /* 深色背景区分 */
+        }
+        .submenu .nav-link {
+            padding-left: 3rem; /* 缩进 */
+            font-size: 0.9em;
+            color: #adb5bd;
+        }
+        .submenu .nav-link:hover { color: #fff; }
+
+        /* ============ 右侧内容区样式 (用于画图参考) ============ */
+        .main-content { background-color: #f8f9fa; flex-grow: 1; padding: 2rem; }
+
+        .module-card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 100%;
+            transition: transform 0.2s;
+        }
+        .module-card:hover { transform: translateY(-5px); }
+        .module-header {
+            background-color: white;
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        .icon-box {
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 1rem;
+            color: white;
+            font-size: 1.2rem;
+        }
+        .func-list {
+            padding: 1rem;
+            list-style: none;
+            margin: 0;
+        }
+        .func-list li {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+            display: flex;
+            align-items: center;
+        }
+        .func-list li:last-child { border-bottom: none; }
+        .func-list i { font-size: 0.8rem; margin-right: 10px; color: #aaa; }
+    </style>
+</head>
+<body class="d-flex">
+
+<div class="sidebar d-flex flex-column flex-shrink-0 p-3">
+    <a href="#" class="d-flex align-items-center mb-4 text-white text-decoration-none border-bottom pb-3">
+        <i class="bi bi-diagram-3-fill me-2 fs-4"></i>
+        <span class="fs-4 fw-bold">System Menu Map</span>
+    </a>
+
+    <ul class="nav nav-pills flex-column mb-auto">
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link fw-bold text-white"><i class="bi bi-house-door me-2"></i>Home / Public</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Login / Logout</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Register (Visitor)</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Forgot Password</a></li>
+            </ul>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link fw-bold text-white"><i class="bi bi-people me-2"></i>Member Profiles</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>My Profile</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Manage Juniors (Admin)</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Guardian Consent</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Approve Registration</a></li>
+            </ul>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link active"><i class="bi bi-clipboard-data me-2"></i>Skill Assessment</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link text-white"><i class="bi bi-dot"></i>Create Assessment</a></li>
+                <li><a href="#" class="nav-link text-white"><i class="bi bi-dot"></i>Update Records</a></li>
+                <li><a href="#" class="nav-link text-white"><i class="bi bi-dot"></i>View History</a></li>
+                <li><a href="#" class="nav-link text-white"><i class="bi bi-dot"></i>My Skills (Player)</a></li>
+            </ul>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link fw-bold text-white"><i class="bi bi-calendar-event me-2"></i>Game Mgmt</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>View Fixtures (All)</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Schedule Game (Admin)</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Record Scores</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Manage Opponents</a></li>
+            </ul>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link fw-bold text-white"><i class="bi bi-microsoft-teams me-2"></i>Squads / Teams</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>View Squad List</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Manage U15 / U18</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Coach Assignment</a></li>
+            </ul>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link fw-bold text-white"><i class="bi bi-cone-striped me-2"></i>Training</a>
+            <ul class="submenu">
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Training Schedule</a></li>
+                <li><a href="#" class="nav-link"><i class="bi bi-dot"></i>Attendance Log</a></li>
+            </ul>
+        </li>
+    </ul>
+</div>
+
+<main class="main-content overflow-auto">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold">UI Structure Overview</h3>
+                <p class="text-muted">Use this layout to draw your Functional Diagram</p>
+            </div>
+            <span class="badge bg-primary fs-6">Total Modules: 6</span>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-secondary"><i class="bi bi-shield-lock"></i></div>
+                        <h5 class="mb-0 fw-bold">1. Access Control</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> Login Page</li>
+                        <li><i class="bi bi-circle"></i> Registration Form (w/ Consent)</li>
+                        <li><i class="bi bi-circle"></i> Forgot Password Flow</li>
+                        <li><i class="bi bi-circle"></i> Logout Action</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-primary"><i class="bi bi-people-fill"></i></div>
+                        <h5 class="mb-0 fw-bold">2. Member Profile</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> View Profile Details</li>
+                        <li><i class="bi bi-circle"></i> Edit Contact Info</li>
+                        <li><i class="bi bi-circle"></i> Manage Guardian Info (Junior)</li>
+                        <li><i class="bi bi-circle"></i> Admin: Approve/Archive Member</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-success"><i class="bi bi-clipboard-data-fill"></i></div>
+                        <h5 class="mb-0 fw-bold">3. Skill Assessment</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> Dashboard: Player List</li>
+                        <li><i class="bi bi-circle"></i> Action: Create New Assessment</li>
+                        <li><i class="bi bi-circle"></i> Action: Update Existing</li>
+                        <li><i class="bi bi-circle"></i> View: Historical Charts</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-warning text-dark"><i class="bi bi-trophy-fill"></i></div>
+                        <h5 class="mb-0 fw-bold">4. Game Management</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> Public: View Fixtures List</li>
+                        <li><i class="bi bi-circle"></i> Admin: Add New Fixture</li>
+                        <li><i class="bi bi-circle"></i> Admin: Record Game Result</li>
+                        <li><i class="bi bi-circle"></i> Admin: Edit/Cancel Game</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-danger"><i class="bi bi-microsoft-teams"></i></div>
+                        <h5 class="mb-0 fw-bold">5. Squad Management</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> View Squads (U15, U18, Senior)</li>
+                        <li><i class="bi bi-circle"></i> Assign Coach to Squad</li>
+                        <li><i class="bi bi-circle"></i> Assign Players to Squad</li>
+                        <li><i class="bi bi-circle"></i> Delete/Archive Squad</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="icon-box bg-info text-dark"><i class="bi bi-cone-striped"></i></div>
+                        <h5 class="mb-0 fw-bold">6. Training</h5>
+                    </div>
+                    <ul class="func-list">
+                        <li><i class="bi bi-circle"></i> View Training Schedule</li>
+                        <li><i class="bi bi-circle"></i> Create Training Session</li>
+                        <li><i class="bi bi-circle"></i> Log Player Attendance</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

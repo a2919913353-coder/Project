@@ -1,0 +1,970 @@
+<style>
+    .card { border-radius: 12px; border: none; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); }
+    .card-header { background-color: #f1f8f5; border-bottom: 1px solid rgba(25, 135, 84, 0.1); font-weight: 600; color: #114232; border-radius: 12px 12px 0 0 !important; }
+    .table-hover tbody tr:hover { background-color: rgba(25, 135, 84, 0.05); }
+    .table thead th { background-color: #114232; color: white; font-weight: 500; border: none; }
+    .section-title { font-size: 1.1rem; font-weight: 700; color: #114232; margin-bottom: 15px; border-bottom: 2px solid #198754; padding-bottom: 5px; margin-top: 20px; }
+    .half-box { background-color: #f8fcf9; border: 1px solid #c3e6cb; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .form-label { font-weight: 600; color: #495057; }
+    .nav-pills .nav-link { color: #114232; font-weight: 600; border-radius: 8px; }
+    .nav-pills .nav-link.active { background-color: #198754; color: white; }
+    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25); }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+    <div>
+        <h3 class="fw-bold text-dark m-0"><i class="bi bi-trophy-fill me-2 text-success"></i>Game Record Sheets</h3>
+    </div>
+</div>
+
+<ul class="nav nav-pills mb-4 shadow-sm bg-white p-2 rounded" id="gameTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active px-4" id="game-list-tab" data-bs-toggle="tab" data-bs-target="#game-list-fragment" type="button" role="tab">
+            <i class="bi bi-card-list me-2"></i>Match History
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4" id="game-add-tab" data-bs-toggle="tab" data-bs-target="#game-add-fragment" type="button" role="tab">
+            <i class="bi bi-plus-square-fill me-2"></i>Create New Game Record
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="gameTabsContent">
+
+    <div class="tab-pane fade show active" id="game-list-fragment" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white text-success border-success"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control border-success" id="searchGameInput" placeholder="Search by Opposition or Date...">
+                            <button class="btn btn-success" type="button" onclick="searchGames()">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-4">Date</th>
+                            <th>Opposition</th>
+                            <th>Location</th>
+                            <th>Result</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="gameTableBody">
+                        <tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="game-add-fragment" role="tabpanel">
+        <div class="card col-xl-10 mx-auto border-0 shadow-sm">
+            <div class="card-header bg-white py-3 fs-5 border-bottom"><i class="bi bi-file-earmark-plus me-2 text-success"></i>Game Record Sheet</div>
+            <div class="card-body p-4">
+                <form id="addGameForm">
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label text-success">Our Squad (System Only)</label>
+                            <select class="form-select border-success fw-bold" id="addOurSquad" onchange="onAddTeamChange()"></select>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Opposition name</label><input type="text" class="form-control" id="addOppName" required></div>
+                        <div class="col-md-6"><label class="form-label">Location</label><input type="text" class="form-control" id="addGameLocation"></div>
+                        <div class="col-md-4"><label class="form-label">Home/Away</label><select class="form-select" id="addHomeAway"><option value="Home">Home</option><option value="Away">Away</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Date of match</label><input type="date" class="form-control" id="addMatchDate" required></div>
+                        <div class="col-md-4"><label class="form-label">K/O time</label><input type="time" class="form-control" id="addKoTime"></div>
+                        <div class="col-md-12" id="addResultGroup"><label class="form-label">Result</label><select class="form-select" id="addMatchResult"><option value="">-- Select Result --</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Drew">Drew</option></select></div>
+                    </div>
+
+                    <h5 class="section-title">First half</h5>
+                    <div class="half-box" id="addFirstHalfBox">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-success">Simply Rugby (Points for)</label>
+                                <input type="number" min="0" class="form-control border-success text-success fw-bold w-50" id="addFirstFor" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-danger">Opposition (Points against)</label>
+                                <input type="number" min="0" class="form-control border-danger text-danger fw-bold w-50" id="addFirstAgainst" value="0">
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mt-3 mb-0 text-muted small">
+                            Player scores and comments can only be completed by coach after the game is created.
+                        </div>
+                    </div>
+
+                    <h5 class="section-title">Second half</h5>
+                    <div class="half-box" id="addSecondHalfBox">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-success">Simply Rugby (Points for)</label>
+                                <input type="number" min="0" class="form-control border-success text-success fw-bold w-50" id="addSecondFor" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-danger">Opposition (Points against)</label>
+                                <input type="number" min="0" class="form-control border-danger text-danger fw-bold w-50" id="addSecondAgainst" value="0">
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mt-3 mb-0 text-muted small">
+                            Player scores and comments can only be completed by coach after the game is created.
+                        </div>
+                    </div>
+
+                    <hr class="text-muted mt-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="reset" class="btn btn-light border" onclick="resetGameAddForm()">Clear Form</button>
+                        <button type="button" class="btn btn-success px-4" onclick="submitAddGame()"><i class="bi bi-save me-1"></i> Save Game Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="viewGameModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-eye me-2"></i>Game Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><strong>Our Squad:</strong> <span id="viewTeamName"></span></div>
+                    <div class="col-md-4"><strong>Opposition:</strong> <span id="viewOpposition"></span></div>
+                    <div class="col-md-4"><strong>Location:</strong> <span id="viewLocation"></span></div>
+                    <div class="col-md-4"><strong>Home/Away:</strong> <span id="viewHomeAway"></span></div>
+                    <div class="col-md-4"><strong>Date:</strong> <span id="viewDateOfMatch"></span></div>
+                    <div class="col-md-4"><strong>K/O Time:</strong> <span id="viewKoTime"></span></div>
+                    <div class="col-md-4"><strong>Result:</strong> <span id="viewResult"></span></div>
+                </div>
+
+                <h5 class="section-title">First Half</h5>
+                <div class="half-box">
+                    <div class="row mb-3">
+                        <div class="col-md-6"><strong>Simply Rugby (Points for):</strong> <span id="viewFirstFor"></span></div>
+                        <div class="col-md-6"><strong>Opposition (Points against):</strong> <span id="viewFirstAgainst"></span></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Player Name</th>
+                                <th>Scores</th>
+                                <th>Comments</th>
+                            </tr>
+                            </thead>
+                            <tbody id="viewFirstHalfPerfBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h5 class="section-title">Second Half</h5>
+                <div class="half-box">
+                    <div class="row mb-3">
+                        <div class="col-md-6"><strong>Simply Rugby (Points for):</strong> <span id="viewSecondFor"></span></div>
+                        <div class="col-md-6"><strong>Opposition (Points against):</strong> <span id="viewSecondAgainst"></span></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Player Name</th>
+                                <th>Scores</th>
+                                <th>Comments</th>
+                            </tr>
+                            </thead>
+                            <tbody id="viewSecondHalfPerfBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editGameModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-pencil-square me-2"></i>Edit Game Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <form id="editGameForm">
+                    <input type="hidden" id="editGameId">
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label text-success">Our Squad (System Only)</label>
+                            <select class="form-select border-success fw-bold" id="editOurSquad" onchange="onEditTeamChange()"></select>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Opposition name</label><input type="text" class="form-control" id="editOppName" required></div>
+                        <div class="col-md-6"><label class="form-label">Location</label><input type="text" class="form-control" id="editGameLocation"></div>
+                        <div class="col-md-4"><label class="form-label">Home/Away</label><select class="form-select" id="editHomeAway"><option value="Home">Home</option><option value="Away">Away</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Date of match</label><input type="date" class="form-control" id="editMatchDate" required></div>
+                        <div class="col-md-4"><label class="form-label">K/O time</label><input type="time" class="form-control" id="editKoTime"></div>
+                        <div class="col-md-12"><label class="form-label">Result</label><select class="form-select" id="editMatchResult"><option value="">-- Select Result --</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Drew">Drew</option></select></div>
+                    </div>
+
+                    <h5 class="section-title">First half</h5>
+                    <div class="half-box">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-success">Simply Rugby (Points for)</label>
+                                <input type="number" min="0" class="form-control border-success text-success fw-bold w-50" id="editFirstFor" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-danger">Opposition (Points against)</label>
+                                <input type="number" min="0" class="form-control border-danger text-danger fw-bold w-50" id="editFirstAgainst" value="0">
+                            </div>
+                        </div>
+                        <label class="form-label">Scores and comments</label>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                            <tr>
+                                <th width="30%">Player Name</th>
+                                <th width="20%">Scores</th>
+                                <th>Comments</th>
+                                <th width="10%" class="text-center">
+                                    <button type="button" class="btn btn-sm btn-success perf-add-btn" onclick="addPerfRow('edit', 'first')"><i class="bi bi-plus"></i></button>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody id="editFirstHalfPerfBody"></tbody>
+                        </table>
+                    </div>
+
+                    <h5 class="section-title">Second half</h5>
+                    <div class="half-box">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-success">Simply Rugby (Points for)</label>
+                                <input type="number" min="0" class="form-control border-success text-success fw-bold w-50" id="editSecondFor" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-danger">Opposition (Points against)</label>
+                                <input type="number" min="0" class="form-control border-danger text-danger fw-bold w-50" id="editSecondAgainst" value="0">
+                            </div>
+                        </div>
+                        <label class="form-label">Scores and comments</label>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                            <tr>
+                                <th width="30%">Player Name</th>
+                                <th width="20%">Scores</th>
+                                <th>Comments</th>
+                                <th width="10%" class="text-center">
+                                    <button type="button" class="btn btn-sm btn-success perf-add-btn" onclick="addPerfRow('edit', 'second')"><i class="bi bi-plus"></i></button>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody id="editSecondHalfPerfBody"></tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success px-4" onclick="saveEditGame()"><i class="bi bi-save me-1"></i> Update Record</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteGameModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-trash text-danger" style="font-size: 4rem;"></i>
+                <h4 class="mt-3">Are you sure?</h4>
+                <p class="text-muted">Delete game record against <strong id="deleteTargetName" class="text-dark"></strong>?</p>
+                <input type="hidden" id="deleteRecordId">
+            </div>
+            <div class="modal-footer border-0 d-flex justify-content-center bg-light">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger px-4" onclick="confirmDeleteGame()"><i class="bi bi-trash me-1"></i> Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        window.API_BASE = window.API_BASE || 'http://localhost:8100';
+        window.TOKEN_KEY = window.TOKEN_KEY || 'token';
+
+        let allGames = [];
+        let teamOptions = [];
+        let playerOptions = [];
+        let permission = {
+            canView: true,
+            canCreateGame: false,
+            canManageGameInfo: false,
+            canCoachUpdatePerformance: false,
+            canDeleteGame: false
+        };
+
+        let viewGameModalInstance = null;
+        let editGameModalInstance = null;
+        let deleteGameModalInstance = null;
+        let gamePageInitialized = false;
+
+        function getToken() {
+            return localStorage.getItem(window.TOKEN_KEY) || sessionStorage.getItem(window.TOKEN_KEY) || '';
+        }
+
+        function authHeaders(xhr) {
+            const token = getToken();
+            if (token) {
+                xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            }
+        }
+
+        function getErrorMessage(xhr, defaultMsg = 'Operation failed') {
+            if (xhr.responseJSON) return xhr.responseJSON.msg || xhr.responseJSON.message || defaultMsg;
+            if (xhr.responseText) return xhr.responseText;
+            return defaultMsg;
+        }
+
+        function buildPlayerOptionsHtml(selectedId) {
+            let html = '<option value="">Select Player...</option>';
+            playerOptions.forEach(p => {
+                const fullName = `${p.foreName || ''} ${p.surName || ''}`.trim();
+                const selected = String(selectedId || '') === String(p.id) ? 'selected' : '';
+                html += `<option value="${p.id}" ${selected}>${fullName}</option>`;
+            });
+            return html;
+        }
+
+        function getHalfPointsFor(prefix, half) {
+            const id = `${prefix}${half === 1 ? 'First' : 'Second'}For`;
+            return parseInt(document.getElementById(id).value || 0, 10);
+        }
+
+        function sumPerformanceScores(list) {
+            return list.reduce((sum, item) => sum + (parseInt(item.scores || 0, 10) || 0), 0);
+        }
+
+        function validatePerformanceRows(prefix) {
+            const firstRows = collectPerformanceRows(prefix, 1);
+            const secondRows = collectPerformanceRows(prefix, 2);
+
+            const firstTarget = getHalfPointsFor(prefix, 1);
+            const secondTarget = getHalfPointsFor(prefix, 2);
+
+            const firstTotal = sumPerformanceScores(firstRows);
+            const secondTotal = sumPerformanceScores(secondRows);
+
+            if (firstTotal !== firstTarget) {
+                alert(`First half player scores total must equal Simply Rugby points for (${firstTarget}).`);
+                return false;
+            }
+
+            if (secondTotal !== secondTarget) {
+                alert(`Second half player scores total must equal Simply Rugby points for (${secondTarget}).`);
+                return false;
+            }
+
+            return true;
+        }
+
+        function setEditPerformanceButtonsVisible(visible) {
+            const btns = document.querySelectorAll('#editGameModal .perf-remove-btn, #editGameModal .perf-add-btn');
+            btns.forEach(btn => btn.style.display = visible ? '' : 'none');
+        }
+
+        function applyEditModeUI(isCoachMode) {
+            const infoFields = [
+                'editOurSquad',
+                'editOppName',
+                'editGameLocation',
+                'editHomeAway',
+                'editMatchDate',
+                'editKoTime',
+                'editMatchResult',
+                'editFirstFor',
+                'editFirstAgainst',
+                'editSecondFor',
+                'editSecondAgainst'
+            ];
+
+            infoFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isCoachMode;
+            });
+
+            document.querySelectorAll('#editFirstHalfPerfBody .perf-player-id, #editFirstHalfPerfBody .perf-scores, #editFirstHalfPerfBody .perf-comments').forEach(el => {
+                el.disabled = !isCoachMode;
+            });
+            document.querySelectorAll('#editSecondHalfPerfBody .perf-player-id, #editSecondHalfPerfBody .perf-scores, #editSecondHalfPerfBody .perf-comments').forEach(el => {
+                el.disabled = !isCoachMode;
+            });
+
+            setEditPerformanceButtonsVisible(isCoachMode);
+        }
+
+        function applyPermissionUI() {
+            const addTab = document.getElementById('game-add-tab');
+            if (addTab) {
+                addTab.style.display = permission.canCreateGame ? '' : 'none';
+            }
+        }
+
+        window.addPerfRow = function (prefix, half, perf = null) {
+            const bodyId = `${prefix}${half === 'first' ? 'First' : 'Second'}HalfPerfBody`;
+            const tbody = document.getElementById(bodyId);
+            if (!tbody) return;
+
+            const playerId = perf ? perf.playerId : '';
+            const scores = perf ? (perf.scores || '') : '';
+            const comments = perf ? (perf.comments || '') : '';
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><select class="form-select form-select-sm perf-player-id">${buildPlayerOptionsHtml(playerId)}</select></td>
+                <td><input type="number" min="0" step="1" class="form-control form-control-sm perf-scores" value="${scores}"></td>
+                <td><input type="text" class="form-control form-control-sm perf-comments" value="${comments}"></td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger perf-remove-btn" onclick="this.closest('tr').remove()">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        };
+
+        window.onAddTeamChange = function() {
+            const teamId = document.getElementById('addOurSquad').value;
+            loadPlayerOptions(teamId).then(function() {
+                const body1 = document.getElementById('addFirstHalfPerfBody');
+                const body2 = document.getElementById('addSecondHalfPerfBody');
+                if (body1) body1.innerHTML = '';
+                if (body2) body2.innerHTML = '';
+            });
+        };
+
+        window.onEditTeamChange = function() {
+            const teamId = document.getElementById('editOurSquad').value;
+            loadPlayerOptions(teamId).then(function() {
+                document.getElementById('editFirstHalfPerfBody').innerHTML = '';
+                document.getElementById('editSecondHalfPerfBody').innerHTML = '';
+            });
+        };
+
+        function collectPerformanceRows(prefix, halfNumber) {
+            const bodyId = `${prefix}${halfNumber === 1 ? 'First' : 'Second'}HalfPerfBody`;
+            const tbody = document.getElementById(bodyId);
+            if (!tbody) return [];
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const usedPlayerIds = new Set();
+
+            const items = [];
+
+            for (const row of rows) {
+                const playerId = row.querySelector('.perf-player-id').value || null;
+                const scoreValue = row.querySelector('.perf-scores').value;
+                const comments = row.querySelector('.perf-comments').value || '';
+
+                if (!playerId) continue;
+
+                const score = parseInt(scoreValue || 0, 10);
+                if (isNaN(score) || score < 0) {
+                    throw new Error('Player score must be an integer greater than or equal to 0.');
+                }
+
+                if (usedPlayerIds.has(String(playerId))) {
+                    throw new Error('The same player cannot be added twice in the same half.');
+                }
+                usedPlayerIds.add(String(playerId));
+
+                items.push({
+                    playerId: playerId,
+                    scores: String(score),
+                    comments: comments
+                });
+            }
+
+            return items;
+        }
+
+        function fillTeamSelect(selectId, selectedValue = '') {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+
+            let html = '<option value="">Select Team...</option>';
+            teamOptions.forEach(team => {
+                const selected = String(selectedValue) === String(team.id) ? 'selected' : '';
+                html += `<option value="${team.id}" ${selected}>${team.name}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function loadPermission() {
+            return $.ajax({
+                url: `${window.API_BASE}/game/myPermission`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        permission = res.data || permission;
+                        applyPermissionUI();
+                    }
+                }
+            });
+        }
+
+        function loadTeamOptions() {
+            return $.ajax({
+                url: `${window.API_BASE}/game/teamOptions`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        teamOptions = res.data || [];
+                        fillTeamSelect('addOurSquad');
+                        fillTeamSelect('editOurSquad');
+                    }
+                }
+            });
+        }
+
+        function loadPlayerOptions(teamId) {
+            if (!teamId) {
+                playerOptions = [];
+                return $.Deferred().resolve().promise();
+            }
+
+            return $.ajax({
+                url: `${window.API_BASE}/game/playerOptions`,
+                type: 'GET',
+                data: { teamId: teamId },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        playerOptions = res.data || [];
+                    }
+                }
+            });
+        }
+
+        function renderGames(dataToRender = allGames) {
+            const tbody = document.getElementById('gameTableBody');
+            tbody.innerHTML = '';
+
+            if (!dataToRender || dataToRender.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No game records found.</td></tr>`;
+                return;
+            }
+
+            dataToRender.forEach(g => {
+                let actionButtons = '';
+
+                if (permission.canView) {
+                    actionButtons += `<button class="btn btn-sm btn-outline-secondary me-1" onclick="openViewGame('${String(g.id)}')" title="View Game">
+                        <i class="bi bi-eye"></i>
+                    </button>`;
+                }
+
+                if (permission.canCoachUpdatePerformance || permission.canManageGameInfo) {
+                    actionButtons += `<button class="btn btn-sm btn-outline-primary me-1" onclick="openEditGame('${String(g.id)}')" title="Edit Game">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>`;
+                }
+
+                if (permission.canDeleteGame) {
+                    actionButtons += `<button class="btn btn-sm btn-outline-danger" onclick="openDeleteGame('${String(g.id)}', '${(g.oppositionName || '').replace(/'/g, "\\'")}')" title="Delete Game">
+                        <i class="bi bi-trash"></i>
+                    </button>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="ps-4 fw-bold text-dark">${g.dateOfMatch ? String(g.dateOfMatch).substring(0, 10) : ''}</td>
+                        <td class="fw-bold">${g.oppositionName || ''}</td>
+                        <td><span class="badge bg-light text-dark border border-secondary">${g.location || ''} (${g.homeAway || ''})</span></td>
+                        <td><span class="badge ${g.result === 'Won' ? 'bg-success' : g.result === 'Lost' ? 'bg-danger' : 'bg-secondary'} px-3">${g.result || 'Pending'}</span></td>
+                        <td class="text-end pe-4">${actionButtons}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadGames() {
+            $.ajax({
+                url: `${window.API_BASE}/game/getList`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        allGames = res.data || [];
+                        renderGames(allGames);
+                    } else {
+                        alert(res.msg || 'Failed to load game records.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load game records.'));
+                }
+            });
+        }
+
+        window.searchGames = function() {
+            const keyword = (document.getElementById('searchGameInput').value || '').toLowerCase().trim();
+            if (!keyword) {
+                renderGames(allGames);
+                return;
+            }
+
+            const filtered = allGames.filter(g =>
+                (g.oppositionName || '').toLowerCase().includes(keyword) ||
+                (g.dateOfMatch ? String(g.dateOfMatch).substring(0, 10) : '').includes(keyword)
+            );
+            renderGames(filtered);
+        };
+
+        window.submitAddGame = function() {
+            if (!permission.canCreateGame) {
+                alert('Only Chairman or Fixture Secretary can create games.');
+                return;
+            }
+
+            const payload = {
+                teamId: document.getElementById('addOurSquad').value,
+                oppositionName: document.getElementById('addOppName').value,
+                location: document.getElementById('addGameLocation').value,
+                homeAway: document.getElementById('addHomeAway').value,
+                dateOfMatch: document.getElementById('addMatchDate').value,
+                kickOffTime: document.getElementById('addKoTime').value || null,
+                result: document.getElementById('addMatchResult').value || null,
+                firstHalfPointsFor: parseInt(document.getElementById('addFirstFor').value || 0, 10),
+                firstHalfPointsAgainst: parseInt(document.getElementById('addFirstAgainst').value || 0, 10),
+                secondHalfPointsFor: parseInt(document.getElementById('addSecondFor').value || 0, 10),
+                secondHalfPointsAgainst: parseInt(document.getElementById('addSecondAgainst').value || 0, 10),
+                firstHalfPerformances: [],
+                secondHalfPerformances: []
+            };
+
+            if (!payload.teamId || !payload.oppositionName || !payload.dateOfMatch) {
+                alert('Please complete team, opposition and match date.');
+                return;
+            }
+
+            if (
+                payload.firstHalfPointsFor < 0 ||
+                payload.firstHalfPointsAgainst < 0 ||
+                payload.secondHalfPointsFor < 0 ||
+                payload.secondHalfPointsAgainst < 0
+            ) {
+                alert('Game points must be greater than or equal to 0.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/game/add`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Game record saved successfully!');
+                        resetGameAddForm();
+                        loadGames();
+                    } else {
+                        alert(res.msg || 'Add failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Add failed.'));
+                }
+            });
+        };
+
+        window.openViewGame = function(id) {
+            if (!permission.canView) {
+                alert('No permission to view game details.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/game/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load game detail.');
+                        return;
+                    }
+
+                    const g = res.data;
+
+                    document.getElementById('viewTeamName').innerText = g.teamName || '';
+                    document.getElementById('viewOpposition').innerText = g.oppositionName || '';
+                    document.getElementById('viewLocation').innerText = g.location || '';
+                    document.getElementById('viewHomeAway').innerText = g.homeAway || '';
+                    document.getElementById('viewDateOfMatch').innerText = g.dateOfMatch ? String(g.dateOfMatch).substring(0, 10) : '';
+                    document.getElementById('viewKoTime').innerText = g.kickOffTime || '';
+                    document.getElementById('viewResult').innerText = g.result || '';
+
+                    document.getElementById('viewFirstFor').innerText = g.firstHalfPointsFor || 0;
+                    document.getElementById('viewFirstAgainst').innerText = g.firstHalfPointsAgainst || 0;
+                    document.getElementById('viewSecondFor').innerText = g.secondHalfPointsFor || 0;
+                    document.getElementById('viewSecondAgainst').innerText = g.secondHalfPointsAgainst || 0;
+
+                    const firstBody = document.getElementById('viewFirstHalfPerfBody');
+                    const secondBody = document.getElementById('viewSecondHalfPerfBody');
+                    firstBody.innerHTML = '';
+                    secondBody.innerHTML = '';
+
+                    (g.firstHalfPerformances || []).forEach(p => {
+                        firstBody.innerHTML += `
+                            <tr>
+                                <td>${p.playerName || ''}</td>
+                                <td>${p.scores || '0'}</td>
+                                <td>${p.comments || ''}</td>
+                            </tr>
+                        `;
+                    });
+
+                    (g.secondHalfPerformances || []).forEach(p => {
+                        secondBody.innerHTML += `
+                            <tr>
+                                <td>${p.playerName || ''}</td>
+                                <td>${p.scores || '0'}</td>
+                                <td>${p.comments || ''}</td>
+                            </tr>
+                        `;
+                    });
+
+                    if (!firstBody.innerHTML) {
+                        firstBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No first-half player records.</td></tr>';
+                    }
+                    if (!secondBody.innerHTML) {
+                        secondBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No second-half player records.</td></tr>';
+                    }
+
+                    viewGameModalInstance.show();
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load game detail.'));
+                }
+            });
+        };
+
+        window.openEditGame = function(id) {
+            if (!(permission.canCoachUpdatePerformance || permission.canManageGameInfo)) {
+                alert('No permission to edit game.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/game/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load detail.');
+                        return;
+                    }
+
+                    const g = res.data;
+
+                    document.getElementById('editGameId').value = g.id || '';
+                    document.getElementById('editOppName').value = g.oppositionName || '';
+                    document.getElementById('editGameLocation').value = g.location || '';
+                    document.getElementById('editHomeAway').value = g.homeAway || 'Home';
+                    document.getElementById('editMatchDate').value = g.dateOfMatch ? String(g.dateOfMatch).substring(0, 10) : '';
+                    document.getElementById('editKoTime').value = g.kickOffTime || '';
+                    document.getElementById('editMatchResult').value = g.result || '';
+                    document.getElementById('editFirstFor').value = g.firstHalfPointsFor || 0;
+                    document.getElementById('editFirstAgainst').value = g.firstHalfPointsAgainst || 0;
+                    document.getElementById('editSecondFor').value = g.secondHalfPointsFor || 0;
+                    document.getElementById('editSecondAgainst').value = g.secondHalfPointsAgainst || 0;
+
+                    fillTeamSelect('editOurSquad', g.teamId);
+
+                    loadPlayerOptions(g.teamId).then(function() {
+                        document.getElementById('editFirstHalfPerfBody').innerHTML = '';
+                        document.getElementById('editSecondHalfPerfBody').innerHTML = '';
+
+                        (g.firstHalfPerformances || []).forEach(perf => addPerfRow('edit', 'first', perf));
+                        (g.secondHalfPerformances || []).forEach(perf => addPerfRow('edit', 'second', perf));
+
+                        applyEditModeUI(permission.canCoachUpdatePerformance);
+                        editGameModalInstance.show();
+                    });
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load detail.'));
+                }
+            });
+        };
+
+        window.saveEditGame = function() {
+            if (!(permission.canCoachUpdatePerformance || permission.canManageGameInfo)) {
+                alert('No permission to update game.');
+                return;
+            }
+
+            let firstHalfPerformances = [];
+            let secondHalfPerformances = [];
+
+            try {
+                if (permission.canCoachUpdatePerformance) {
+                    firstHalfPerformances = collectPerformanceRows('edit', 1);
+                    secondHalfPerformances = collectPerformanceRows('edit', 2);
+
+                    if (!validatePerformanceRows('edit')) {
+                        return;
+                    }
+                }
+            } catch (e) {
+                alert(e.message || 'Invalid player score data.');
+                return;
+            }
+
+            const payload = {
+                id: document.getElementById('editGameId').value,
+                teamId: document.getElementById('editOurSquad').value,
+                oppositionName: document.getElementById('editOppName').value,
+                location: document.getElementById('editGameLocation').value,
+                homeAway: document.getElementById('editHomeAway').value,
+                dateOfMatch: document.getElementById('editMatchDate').value,
+                kickOffTime: document.getElementById('editKoTime').value || null,
+                result: document.getElementById('editMatchResult').value || null,
+                firstHalfPointsFor: parseInt(document.getElementById('editFirstFor').value || 0, 10),
+                firstHalfPointsAgainst: parseInt(document.getElementById('editFirstAgainst').value || 0, 10),
+                secondHalfPointsFor: parseInt(document.getElementById('editSecondFor').value || 0, 10),
+                secondHalfPointsAgainst: parseInt(document.getElementById('editSecondAgainst').value || 0, 10),
+                firstHalfPerformances: firstHalfPerformances,
+                secondHalfPerformances: secondHalfPerformances
+            };
+
+            if (!payload.id) {
+                alert('Game id missing.');
+                return;
+            }
+
+            if (
+                payload.firstHalfPointsFor < 0 ||
+                payload.firstHalfPointsAgainst < 0 ||
+                payload.secondHalfPointsFor < 0 ||
+                payload.secondHalfPointsAgainst < 0
+            ) {
+                alert('Game points must be greater than or equal to 0.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/game/update`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Game record updated successfully!');
+                        editGameModalInstance.hide();
+                        loadGames();
+                    } else {
+                        alert(res.msg || 'Update failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Update failed.'));
+                }
+            });
+        };
+
+        window.openDeleteGame = function(id, oppositionName) {
+            if (!permission.canDeleteGame) {
+                alert('Only Chairman, Fixture Secretary or Admin can delete games.');
+                return;
+            }
+
+            document.getElementById('deleteRecordId').value = String(id);
+            document.getElementById('deleteTargetName').innerText = oppositionName;
+            deleteGameModalInstance.show();
+        };
+
+        window.confirmDeleteGame = function() {
+            if (!permission.canDeleteGame) {
+                alert('Only Chairman, Fixture Secretary or Admin can delete games.');
+                return;
+            }
+
+            const id = document.getElementById('deleteRecordId').value;
+            if (!id) return;
+
+            $.ajax({
+                url: `${window.API_BASE}/game/delete`,
+                type: 'DELETE',
+                data: { id: id },
+                beforeSend: authHeaders,
+                success: function(res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        deleteGameModalInstance.hide();
+                        loadGames();
+                    } else {
+                        alert(res.msg || 'Delete failed.');
+                    }
+                },
+                error: function(xhr) {
+                    alert(getErrorMessage(xhr, 'Delete failed.'));
+                }
+            });
+        };
+
+        window.resetGameAddForm = function() {
+            document.getElementById('addGameForm').reset();
+        };
+
+        window.initGameListPage = function() {
+            const viewEl = document.getElementById('viewGameModal');
+            const editEl = document.getElementById('editGameModal');
+            const deleteEl = document.getElementById('deleteGameModal');
+
+            if (!viewGameModalInstance && viewEl) viewGameModalInstance = new bootstrap.Modal(viewEl);
+            if (!editGameModalInstance && editEl) editGameModalInstance = new bootstrap.Modal(editEl);
+            if (!deleteGameModalInstance && deleteEl) deleteGameModalInstance = new bootstrap.Modal(deleteEl);
+
+            if (gamePageInitialized) {
+                loadGames();
+                return;
+            }
+
+            gamePageInitialized = true;
+
+            $.when(loadPermission(), loadTeamOptions()).then(function() {
+                playerOptions = [];
+                loadGames();
+            });
+        };
+
+        $(function() {
+            window.initGameListPage();
+        });
+    })();
+</script>

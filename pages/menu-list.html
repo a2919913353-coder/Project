@@ -1,0 +1,398 @@
+<style>
+    /* 模拟树形结构的缩进样式 */
+    .tree-level-0 .tree-name { padding-left: 0; font-weight: bold; }
+    .tree-level-1 .tree-name { padding-left: 20px; }
+    .tree-level-2 .tree-name { padding-left: 40px; }
+    .tree-level-3 .tree-name { padding-left: 60px; }
+
+    /* 调整表格垂直居中 */
+    .table > tbody > tr > td {
+        vertical-align: middle;
+    }
+
+    /* 类型徽章颜色自定义 */
+    .badge-dir { background-color: #3b82f6; color: white; } /* 蓝色-目录 */
+    .badge-menu { background-color: #10b981; color: white; } /* 绿色-菜单 */
+    .badge-btn { background-color: #8b5cf6; color: white; } /* 紫色-按钮 */
+    .badge-api { background-color: #f59e0b; color: white; } /* 橙色-接口 */
+</style>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">菜单权限管理 (Menu Manage)</h5>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openAddModal(0, 'Root')">
+            <i class="bi bi-plus-lg me-1"></i> 添加顶级菜单
+        </button>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0" id="menuTable">
+            <thead class="table-light">
+            <tr>
+                <th style="width: 25%;">菜单名称 (Menu Name)</th>
+                <th style="width: 5%;">ICON</th>
+                <th style="width: 10%;">类型 (Type)</th>
+                <th style="width: 30%;">路由/标识/API (Key/Path/Api)</th>
+                <th style="width: 5%;">排序</th>
+                <th class="text-center" style="width: 25%;">操作 (Operation)</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="menuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="menuForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="menuModalTitle">添加/编辑 菜单</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="menuId">
+                    <input type="hidden" name="parent_id" id="menuParentId" value="0">
+
+                    <div class="alert alert-light border mb-3 p-2">
+                        <small class="text-muted">上级节点：<strong id="parentNameDisplay" class="text-primary">根节点</strong></small>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">权限名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required placeholder="例如：用户管理">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">权限标识 (Func Key) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="func_key" required placeholder="例如：user:view">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">类型</label>
+                            <select class="form-select" name="type" id="menuTypeSelect" onchange="toggleTypeFields()">
+                                <option value="1">Directory (目录)</option>
+                                <option value="2">Menu (菜单)</option>
+                                <option value="3">Button (按钮)</option>
+                                <option value="4">API (接口)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">排序</label>
+                            <input type="number" class="form-control" name="sort" value="0">
+                        </div>
+
+                        <div class="col-md-6 type-field field-icon">
+                            <label class="form-label">图标 (Icon)</label>
+                            <input type="text" class="form-control" name="icon" placeholder="bi bi-gear">
+                        </div>
+
+                        <div class="col-md-12 type-field field-path">
+                            <label class="form-label">前端路由路径 (Path)</label>
+                            <input type="text" class="form-control" name="path" placeholder="/system/user">
+                        </div>
+
+                        <div class="col-md-8 type-field field-api" style="display:none;">
+                            <label class="form-label">后端接口地址 (API)</label>
+                            <input type="text" class="form-control" name="api" placeholder="/user/list">
+                        </div>
+                        <div class="col-md-4 type-field field-api" style="display:none;">
+                            <label class="form-label">请求方法</label>
+                            <select class="form-select" name="method">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                确定要删除 <strong id="deleteItemName"></strong> 吗？
+                <div class="text-danger small mt-2">注意：如果有子节点，可能会一并删除或导致错误。</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 定义全局变量
+    var allMenuData = [];
+    var deleteId = null; // 用于存储待删除的ID
+
+    $(function () {
+        // 1. 页面加载完成后，获取列表
+        getMenuList();
+
+        // 2. 初始化表单显示状态
+        $('#menuTypeSelect').change();
+    });
+
+    // ==========================================
+    // Core: 获取菜单列表 (查)
+    // ==========================================
+    function getMenuList() {
+        $.ajax({
+            url: 'http://localhost:8000/func/getAll', // 请确保你的后端接口地址是这个
+            type: 'GET',
+            headers: {
+                Authorization: 'Bearer ' + localStorage.getItem('token'),
+            },
+            success: function (res) {
+                if (res.code === 200) {
+                    allMenuData = res.data;
+                    renderTreeTable(allMenuData);
+                } else {
+                    alert('获取数据失败: ' + res.message);
+                }
+            },
+            error: function (err) {
+                console.error(err);
+                alert('网络错误，无法连接服务器');
+            }
+        });
+    }
+
+    // ==========================================
+    // Action: 提交表单 (增 & 改)
+    // ==========================================
+    $('#menuForm').on('submit', function (e) {
+        e.preventDefault(); // 阻止默认表单提交跳转
+
+        let formData = $(this).serialize();
+        let id = $('#menuId').val();
+
+        // 如果有ID就是修改(update)，没有ID就是新增(add)
+        let url = id ? 'http://localhost:8000/func/update' : 'http://localhost:8000/func/add';
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            headers: {
+                Authorization: 'Bearer ' + localStorage.getItem('token'),
+            },
+            data: formData,
+            success: function (res) {
+                if (res.code === 200) {
+                    // 关闭模态框
+                    bootstrap.Modal.getInstance(document.getElementById('menuModal')).hide();
+                    // 刷新列表
+                    getMenuList();
+                } else {
+                    alert('操作失败: ' + res.message);
+                }
+            },
+            error: function (err) {
+                alert('请求失败');
+            }
+        });
+    });
+
+    // ==========================================
+    // Action: 删除逻辑 (删)
+    // ==========================================
+    // 1. 点击删除按钮，弹出确认框
+    window.openDeleteModal = function(id, name) {
+        deleteId = id; // 保存要删除的ID到全局变量
+        $('#deleteItemName').text(name);
+        new bootstrap.Modal('#deleteModal').show();
+    }
+
+    // 2. 点击确认删除按钮
+    $('#confirmDeleteBtn').click(function() {
+        if (!deleteId) return;
+
+        $.ajax({
+            url: 'http://localhost:8000/func/delete', // 确保后端接口地址正确
+            type: 'POST',
+            headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+            data: { id: deleteId },
+            success: function(res) {
+                if (res.code === 200) {
+                    bootstrap.Modal.getInstance('#deleteModal').hide();
+                    getMenuList(); // 刷新列表
+                } else {
+                    alert(res.message || '删除失败');
+                }
+            }
+        });
+    });
+
+    // ==========================================
+    // Render: 渲染表格 (递归树形结构)
+    // ==========================================
+    function renderTreeTable(data) {
+        let treeData = listToTree(data);
+        let html = '';
+
+        function buildRows(nodes, level) {
+            if (!nodes || nodes.length === 0) return;
+            // 按 sort 字段排序
+            nodes.sort((a, b) => (a.sort || 0) - (b.sort || 0));
+
+            nodes.forEach(node => {
+                let typeBadge = '';
+                let detailInfo = '';
+
+                // 根据类型显示不同颜色和信息
+                switch (node.type) {
+                    case 1:
+                        typeBadge = '<span class="badge badge-dir">Directory</span>';
+                        detailInfo = node.path || '-';
+                        break;
+                    case 2:
+                        typeBadge = '<span class="badge badge-menu">Menu</span>';
+                        detailInfo = node.path || '-';
+                        break;
+                    case 3:
+                        typeBadge = '<span class="badge badge-btn">Button</span>';
+                        detailInfo = node.func_key;
+                        break;
+                    case 4:
+                        typeBadge = '<span class="badge badge-api">Api</span>';
+                        detailInfo = `[${node.method}] ${node.api}`;
+                        break;
+                }
+
+                let indentClass = `tree-level-${level}`;
+                let icon = (node.children && node.children.length > 0)
+                    ? '<i class="bi bi-caret-down-fill text-muted me-1"></i>'
+                    : '<i class="bi bi-dot text-muted me-1"></i>';
+
+                html += `
+                <tr class="${indentClass}">
+                    <td>
+                        <div class="d-flex align-items-center tree-name">
+                            ${icon} ${node.name}
+                        </div>
+                    </td>
+                    <td>${node.icon ? `<i class="${node.icon}"></i>` : '-'}</td>
+                    <td>${typeBadge}</td>
+                    <td><small class="text-muted">${detailInfo}</small></td>
+                    <td>${node.sort}</td>
+                    <td class="text-center">
+                        <button class="btn btn-link btn-sm text-decoration-none" onclick="openEditModal(${node.id})">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-link btn-sm text-decoration-none text-success" onclick="openAddModal(${node.id}, '${node.name}')">
+                            <i class="bi bi-plus-circle"></i> Add
+                        </button>
+                        <button class="btn btn-link btn-sm text-decoration-none text-danger" onclick="openDeleteModal(${node.id}, '${node.name}')">
+                            <i class="bi bi-trash"></i> Del
+                        </button>
+                    </td>
+                </tr>`;
+
+                if (node.children && node.children.length > 0) {
+                    buildRows(node.children, level + 1);
+                }
+            });
+        }
+        buildRows(treeData, 0);
+        $('#menuTable tbody').html(html);
+    }
+
+    // ==========================================
+    // Utils: 工具函数
+    // ==========================================
+
+    // 扁平 List 转 Tree
+    function listToTree(list) {
+        if(!list) return [];
+        let map = {}, node, roots = [], i;
+        // 深拷贝防止影响原数据
+        let newList = JSON.parse(JSON.stringify(list));
+
+        for (i = 0; i < newList.length; i += 1) {
+            map[newList[i].id] = i;
+            newList[i].children = [];
+        }
+        for (i = 0; i < newList.length; i += 1) {
+            node = newList[i];
+            if (node.parent_id !== 0 && map[node.parent_id] !== undefined) {
+                newList[map[node.parent_id]].children.push(node);
+            } else {
+                roots.push(node);
+            }
+        }
+        return roots;
+    }
+
+    // 切换类型时显示/隐藏输入框
+    function toggleTypeFields() {
+        let type = $('#menuTypeSelect').val();
+        $('.type-field').hide();
+        // 目录(1) 和 菜单(2) 显示路由和图标
+        if (type == '1' || type == '2') {
+            $('.field-path, .field-icon').show();
+        }
+        // 接口(4) 显示API和方法
+        else if (type == '4') {
+            $('.field-api').show();
+        }
+    }
+
+    // 打开新增模态框
+    window.openAddModal = function(parentId, parentName) {
+        $('#menuForm')[0].reset();       // 重置表单
+        $('#menuId').val('');            // 清空ID，代表新增
+        $('#menuParentId').val(parentId);// 设置父ID
+        $('#parentNameDisplay').text(parentName || 'Root');
+        $('#menuModalTitle').text('Add Menu/Func');
+
+        $('#menuTypeSelect').change();   // 触发类型联动
+        new bootstrap.Modal('#menuModal').show();
+    }
+
+    // 打开编辑模态框
+    window.openEditModal = function(id) {
+        let item = allMenuData.find(i => i.id == id);
+        if(!item) return;
+
+        $('#menuId').val(item.id);
+        $('#menuParentId').val(item.parent_id);
+
+        // 填充表单数据
+        $('input[name="name"]').val(item.name);
+        $('input[name="func_key"]').val(item.func_key);
+        $('input[name="path"]').val(item.path);
+        $('input[name="icon"]').val(item.icon);
+        $('input[name="sort"]').val(item.sort);
+        $('input[name="api"]').val(item.api);
+
+        $('#menuTypeSelect').val(item.type).change();
+        $('select[name="method"]').val(item.method);
+
+        // 显示父节点名称 (稍微麻烦点，需要去列表里找)
+        let parentName = 'Root';
+        if(item.parent_id !== 0) {
+            let parent = allMenuData.find(p => p.id == item.parent_id);
+            if(parent) parentName = parent.name;
+        }
+        $('#parentNameDisplay').text(parentName);
+        $('#menuModalTitle').text('Edit Menu/Func');
+
+        new bootstrap.Modal('#menuModal').show();
+    }
+</script>

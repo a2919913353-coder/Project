@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="xpath_xslt_practice.xsl"?>
+<coursePractice>
+    <meta>
+        <title>XPath &amp; XSLT Practice</title>
+        <instructor xml:id="t1">Instructor</instructor>
+        <date>2025-11-12</date>
+    </meta>
+
+    <students>
+        <student xml:id="s1">
+            <name>Alice</name>
+            <email>alice@example.com</email>
+            <scores>
+                <score>78.5</score>
+                <score>88</score>
+                <score>91.5</score>
+            </scores>
+            <notes>performance stable, speaks less in class</notes>
+            <skills>
+                <skill>Java</skill>
+                <skill>SQL</skill>
+            </skills>
+        </student>
+
+        <student xml:id="s2">
+            <name>Bob</name>
+            <email>bob@example.com</email>
+            <scores>
+                <score>92</score>
+                <score>85.5</score>
+            </scores>
+            <notes>actively participates in group work</notes>
+            <skills>
+                <skill>Python</skill>
+                <skill>HTML</skill>
+                <skill>CSS</skill>
+            </skills>
+        </student>
+
+        <student xml:id="s3">
+            <name>Carol</name>
+            <email>carol@example.com</email>
+            <scores>
+                <score>60</score>
+                <score>72.4</score>
+                <score>68</score>
+            </scores>
+            <notes>needs stronger algorithms &amp; data-structures</notes>
+            <skills>
+                <skill>C</skill>
+            </skills>
+        </student>
+    </students>
+
+    <shop>
+        <products>
+            <product id="p1"><name>Espresso Machine</name><price>249.90</price><stock>5</stock></product>
+            <product id="p2"><name>ESP32 Module</name><price>4.5</price><stock>120</stock></product>
+            <product id="p3"><name>Coffee Beans 1kg</name><price>18.75</price><stock>40</stock></product>
+        </products>
+
+        <orders>
+            <order id="o1001">
+                <customer ref="s1"/>
+                <item><productRef>p1</productRef><qty>1</qty><unitPrice>249.9</unitPrice></item>
+                <item><productRef>p3</productRef><qty>2</qty><unitPrice>18.75</unitPrice></item>
+            </order>
+
+            <order id="o1002">
+                <customer ref="s2"/>
+                <item><productRef>p2</productRef><qty>5</qty><unitPrice>4.5</unitPrice></item>
+            </order>
+
+            <order id="o1003">
+                <customer ref="s3"/>
+                <item><productRef>p3</productRef><qty>1</qty><unitPrice>18.75</unitPrice></item>
+                <item><productRef>p2</productRef><qty>2</qty><unitPrice>4.5</unitPrice></item>
+            </order>
+        </orders>
+    </shop>
+
+    <texts>
+        <text id="t-a">   XPath &amp; XSLT Tutorial 2025  </text>
+        <text id="t-b">2025-10-29</text>
+        <text id="t-c">HelloWorld</text>
+        <text id="t-d">abcde12345</text>
+        <text id="t-e">This is    a    sample     text.</text>
+    </texts>
+
+    <library>
+        <book id="b1">
+            <title>XPath for Beginners</title>
+            <author>Plato</author>
+            <price>39.99</price>
+        </book>
+        <book id="b2">
+            <title>Advanced XSLT</title>
+            <author>Aristotle</author>
+            <price>49.5</price>
+        </book>
+    </library>
+
+    <extraItems>
+        <item code="X-01">  Item One  </item>
+        <item code="X-02">Item Two</item>
+    </extraItems>
+
+    <references>
+        <refTo xml:idref="s1">ref to Alice</refTo>
+        <refTo xml:idref="s2">ref to Bob</refTo>
+    </references>
+</coursePractice>

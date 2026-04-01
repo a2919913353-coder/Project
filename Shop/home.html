@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#712cf9"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Simple-Rugby</title>
+
+    <link rel="stylesheet" href="../select="name"/bootstrap.min.select="name"">
+    <link rel="stylesheet" href="../select="name"/icons/bootstrap-icons.min.select="name"">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+</head>
+<body class="vh-100 d-flex">
+<div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark" style="width: 280px;">
+    <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+        <svg class="bi me-2" width="40" height="32">
+            <use xlink:href="#bootstrap"/>
+        </svg>
+        <span class="fs-4">Simply-Rugby</span>
+    </a>
+    <hr>
+    <ul id="menuUl" class="nav nav-pills flex-column mb-auto">
+
+    </ul>
+
+</div>
+<main class="main-content flex-grow-1 bg-light d-flex flex-column h-100" id="main-content">
+    <div class="bg-dark py-3 px-4 d-flex
+    justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 text-white">
+                <li class="breadcrumb-item">
+                    <a href="dashboard.html" id="breadcrumbParent" class="text-white-50 text-decoration-one">Home</a>
+                </li>
+                <li class="breadcrumb-item active text-white" id="breadcrumbCurrent" aria-current="page">Home</li>
+            </ol>
+        </nav>
+        <div id="loginDiv" class="dropdown">
+            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+               id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                <img src="../image/Hongkongdoll.webp" alt="" width="32" height="32" class="rounded-circle me-2">
+                <strong>CK</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+                <li><a id="signOutBtn" class="dropdown-item" href="#">Sign out</a></li>
+            </ul>
+        </div>
+    </div>
+    </div>
+    <div class="flex-grow-1 px-3 py-3 overflow-auto" id="mainBody"></div>
+    <div class="text-center bg-dark text-light py-2">
+        &copy;2025 www.simple-rugby.com
+    </div>
+</main>
+<script>
+    var roleBtnArray = [];
+
+    function roleControl(funcName) {
+        let roleBtn = {
+            api: '',
+            method: '',
+        }
+        for (let i = 0; i < roleBtnArray.length; i++) {
+            let element = roleBtnArray[i];
+            if (element.funcKey.indexOf(funcName) >= 0) {
+                roleBtn.api = 'http://localhost:8000' + element.api;
+                roleBtn.method = element.method;
+                break;
+            }
+        }
+        return roleBtn;
+    }
+
+    $(function () {
+        getMenu();
+
+        function getMenu() {
+            $.ajax({
+                url: 'http://localhost:8000/func/getMenuList',
+                type: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token'),
+                },
+                success: function (res) {
+                    let menuTreeHTML = buildMenuTree(res.data);
+                    setRoleBtnArray(res.data);
+                    $('#menuUl').html(menuTreeHTML);
+                },
+                error: function (error) {
+
+                }
+            });
+        }
+
+        function setRoleBtnArray(list) {
+            for (let i = 0; i < list.length; i++) {
+                let element = list[i];
+                if(element.type == 3){
+                    roleBtnArray.push(element);
+                    console.log(element);
+                }
+                if(element.children.length > 0){
+                    setRoleBtnArray(element.children);
+                }
+            }
+        }
+
+
+        function buildMenuTree(menuList) {
+            let menuTreeHTML = '';
+            $.each(menuList, (index, element) => {
+                if (element.type === 1) {
+                    menuTreeHTML += `<li class="nav-item">
+                                         <a class="nav-link text-white d-flex justify-content-between
+                                         align-items-center"
+                                           data-bs-toggle="collapse"
+                                           href="#${element.funcKey}"
+                                           role="button">
+                                            <span>
+                                            <svg class="bi me-2" width="16" height="16">
+                                                <use xlink:href="#${element.funcKey}"/></svg>
+                                            ${element.name}
+                                            </span>
+                                            <i class="bi bi-chevron-right toggle-icon"></i>
+                                        </a>
+                                        <div class="collapse" id="${element.funcKey}">
+                                            <ul class="list-unstyled ms-4">`;
+                } else if (element.type === 2) {
+                    menuTreeHTML += `<li>
+                                        <a href="#"
+                                           class="nav-link text-white menu-item"
+                                           data-url="${element.path}"
+                                           data-title="${element.name}"
+                                           data-parent="${element.parentName}">
+                                            <svg class="bi me-2" width="16" height="16">
+                                                <use xlink:href="#${element.funcKey}"/>
+                                            </svg>
+                                            ${element.name}
+                                        </a>
+                                    </li>`;
+                }
+                if (element.children.length > 0) {
+                    menuTreeHTML += buildMenuTree(element.children);
+                }
+                if (element.type == 1) {
+                    menuTreeHTML += `</ul>
+                                       </div>
+                                     </li>`;
+                }
+            });
+            return menuTreeHTML;
+        }
+
+        $(function () {
+            $(document).on('click', '.menu-item', function (e) {
+                e.preventDefault();
+
+                $('.menu-item').removeClass('active');
+                $(this).addClass('active');
+
+                const url = $(this).data('url');
+                const title = $(this).data('title');
+                const parent = $(this).data('parent');
+
+                $('#breadcrumbCurrent').text(title);
+                if (parent) {
+                    $('#breadcrumbParent').text(parent);
+                } else {
+                    $('#breadcrumbParent').text(title);
+                }
+
+                if (url) {
+                    $('#mainBody').load(url);
+                }
+            })
+        });
+    })
+
+    $(document).on('click', '#signOutBtn', function (e) {
+        localStorage.removeItem('token');
+        window.location = 'example1_bootsrap.html';
+    });
+
+    checkUserInfo();
+
+    function checkUserInfo() {
+        $.ajax({
+            url: 'http://localhost:8000/user/getUserInfo',
+            type: 'GET',
+            headers: {
+                Authorization: 'Bearer ' + localStorage.getItem('token'),
+            },
+            success: function (data) {
+                if (data.code == 200) {
+                    $('#loginDiv a strong').html(data.data.nickName);
+                    $('#loginDiv a img').attr('src', data.data.avatar);
+                }
+            },
+            error: function (msg) {
+                window.location = 'login_bootstrap.html';
+            }
+        });
+    }
+
+</script>
+</body>
+</html>

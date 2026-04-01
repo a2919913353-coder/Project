@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simple-Rugby</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+
+    <style>
+        .card {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+    <div class="container-fluid px-5 py-2">
+        <a class="navbar-brand" href="javascript:void(0)">Simple-Rugby</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="home.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">News</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">Matches</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">About</a>
+                </li>
+            </ul>
+            <form class="d-flex">
+                <input type="text" id="keywords">
+                <!-- 修改这里：将按钮改为链接到实际页面 -->
+                <a href="login_bootstrap.html" class="btn btn-primary mx-3" role="button">Login</a>
+                <a href="register_bootstrap.html" class="btn btn-success" role="button">Register</a>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!--&lt;!&ndash; 轮播图 &ndash;&gt;-->
+<!--<div id="demo" class="carousel slide" data-bs-ride="carousel"></div>-->
+<!--    &lt;!&ndash; 指示符 &ndash;&gt;-->
+<!--    <div class="carousel-indicators">-->
+<!--        <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>-->
+<!--        <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>-->
+<!--        <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; 轮播图片 &ndash;&gt;-->
+<!--    <div class="carousel-inner">-->
+<!--        <div class="carousel-item active">-->
+<!--            <img src="image\Rugby.jpg" class="d-block w-100" style="height:500px; object-fit: cover;">-->
+<!--        </div>-->
+<!--        <div class="carousel-item">-->
+<!--            <img src="image\Rugby1.jpg" class="d-block w-100" style="height:500px; object-fit: cover;">-->
+<!--        </div>-->
+<!--        <div class="carousel-item">-->
+<!--            <img src="image\Rugby2.jpg" class="d-block w-100" style="height:500px; object-fit: cover;">-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- 正确放置轮播图控制按钮 -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<!-- 公告栏 -->
+<div class="container my-4">
+    <div class="alert alert-warning shadow-sm rounded-3">
+        <h5 class="mb-2"><strong>📢 Announce</strong></h5>
+        <marquee behavior="scroll" direction="left" scrollamount="5">
+            Welcome to Simple-Rugby！This week will updated information on the latest events.Your continued attention is highly appreciated!
+        </marquee>
+    </div>
+</div>
+
+<div id="productDiv">
+
+</div>
+<script>
+    $('#keywords').on('keypress', function (e) {
+        if (e.which == 13) {
+            getProductList();
+        }
+    });
+
+    function getProductList() {
+        $.ajax({
+            url: 'http://localhost:8000/product/getList',
+            type: 'GET',
+            data: {
+                keywords: $('#keywords').val(),
+            },
+            success: function (data) {
+                if (data.code == 200) {
+                    createProductHTML(data.data);
+                }
+            },
+            error: function (msg) {
+                alert(msg);
+            }
+        });
+    }
+
+    getProductList();
+
+    function createProductHTML(productList) {
+        $('#productDiv').html('');
+        let productListHtml = '';
+        for (let i = 0; i < productList.length; i++) {
+            let product = productList[i];
+            if (i == 0 || i % 4 == 0) {
+                if (i != 0) {
+                    productListHtml += '</div>';
+                }
+                productListHtml += '<div class="row mt-3 mx-5">';
+            }
+            productListHtml += createColHTML(product);
+        }
+        productListHtml += '</div>';
+        $('#productDiv').append(productListHtml);
+    }
+
+    function createColHTML(product) {
+        let intro = product.intro || "";
+        intro = intro.substring(0, 50) + '...';
+        return '<div class="col-3">\n' +
+            '<div class="card pt-4 glass-card">\n' +
+            '<img class="card-img-top d-block mx-auto rounded-5" src="' + product.imageUrl +
+            '" style="width:80%">\n' +
+            '<div class="card-body">\n' +
+            '<h4 class="card-title">' + product.pname + '</h4>\n' +
+            '<p class="card-text">' + intro + '</p>\n' +
+            '<a href="#" class="btn btn-primary">Add to shop</a>\n' +
+            '<a href="#" class="btn btn-success">Buy</a>\n' +
+            '</div>\n' +
+            '</div>\n' +
+            '</div>'
+    }
+
+
+    function createBanner(bannerList) {
+        let indicatorsHtml = '<div class="carousel-indicators">';
+        let innerHtml = '<div class="carousel-inner">';
+        for (let i = 0; i < bannerList.length; i++) {
+            if (i == 0) {
+                indicatorsHtml += `<button type="button" data-bs-target="#demo" data-bs-slide-to="${i}" class="active"></button>`;
+                innerHtml += '<div class="carousel-item active">';
+            } else {
+                indicatorsHtml += `<button type="button" data-bs-target="#demo" data-bs-slide-to="${i}" class="active"></button>`;
+                innerHtml += `<div class="carousel-item">`
+            }
+            innerHtml += `<img src="${bannerList[i].imageUrl}" class="d-block style="width:80%></div>`;
+        }
+        indicatorsHtml += '</div>';
+        innerHtml += '</div>';
+        $('#demo').append(indicatorsHtml + innerHtml);
+
+        $.ajax({
+            url: 'http://localhost:8000/banner/getList',
+            type: 'GET',
+            data: {
+                keywords: $('#keywords').val(),
+            },
+            success: function (data) {
+                if (data.code == 200) {
+                    createBanner(data.data);
+                }
+            },
+            error: function (msg) {
+                alert(msg);
+            }
+        });
+    }
+
+</script>
+</body>
+</html>

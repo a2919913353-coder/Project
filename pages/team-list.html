@@ -1,0 +1,858 @@
+<style>
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+        background-color: #f1f8f5;
+        border-bottom: 1px solid rgba(25, 135, 84, 0.1);
+        font-weight: 600;
+        color: #114232;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(25, 135, 84, 0.05);
+    }
+
+    .table thead th {
+        background-color: #114232;
+        color: white;
+        font-weight: 500;
+        border: none;
+    }
+
+    .nav-pills .nav-link {
+        color: #114232;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #198754;
+        color: white;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        margin-top: 10px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+
+    .coach-selection-box {
+        max-height: 150px;
+        overflow-y: auto;
+        border: 1px solid #198754;
+        border-radius: 0.375rem;
+        padding: 10px;
+        background-color: #f8fcf9;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+    <div>
+        <h3 class="fw-bold text-dark m-0">
+            <i class="bi bi-diagram-3-fill me-2 text-success"></i>Team Management
+        </h3>
+    </div>
+</div>
+
+<ul class="nav nav-pills mb-4 shadow-sm bg-white p-2 rounded" id="squadTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active px-4" id="squad-list-tab" data-bs-toggle="tab" data-bs-target="#squad-list-fragment" type="button" role="tab">
+            <i class="bi bi-card-list me-2"></i>Team List
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4" id="squad-add-tab" data-bs-toggle="tab" data-bs-target="#squad-add-fragment" type="button" role="tab">
+            <i class="bi bi-plus-square-fill me-2"></i>Create Team
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="squadTabsContent">
+
+    <div class="tab-pane fade show active" id="squad-list-fragment" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white text-success border-success"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control border-success" id="searchSquadInput" placeholder="Search by team name or category">
+                            <button class="btn btn-success" type="button" onclick="searchSquads()">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Team Name</th>
+                            <th>Category</th>
+                            <th>Coaches</th>
+                            <th class="text-center">Players / Capacity</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="squadTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Loading...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="squad-add-fragment" role="tabpanel">
+        <div class="card col-xl-8 col-lg-10 mx-auto border-0 shadow-sm">
+            <div class="card-header bg-white py-3 fs-5 border-bottom">
+                <i class="bi bi-node-plus-fill me-2 text-success"></i>Create Team
+            </div>
+            <div class="card-body p-4">
+                <form id="addSquadForm">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label text-success">Team Name</label>
+                            <input type="text" id="addSquadName" class="form-control border-success" placeholder="Enter team name" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-success">Category</label>
+                            <select class="form-select border-success" id="addCategory" required>
+                                <option value="" disabled selected>Select category</option>
+                                <option value="Junior(U18)">Junior(U18)</option>
+                                <option value="Junior(U16)">Junior(U16)</option>
+                                <option value="Senior">Senior</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-danger">Max Capacity</label>
+                            <input type="number" id="addMaxCapacity" class="form-control border-danger fw-bold text-center" min="15" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-primary">Assign Coaches</label>
+                        <div class="coach-selection-box border-primary" id="addCoachCheckboxes"></div>
+                    </div>
+
+                    <hr class="text-muted mt-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="reset" class="btn btn-light border">Clear</button>
+                        <button type="button" class="btn btn-success px-4" onclick="submitAddSquadForm()">
+                            <i class="bi bi-save me-1"></i>Save Team
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Team Detail -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="bi bi-eye me-2"></i>Team Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6"><strong>Team Name:</strong> <span id="viewTeamName"></span></div>
+                    <div class="col-md-6"><strong>Category:</strong> <span id="viewTeamCategory"></span></div>
+                    <div class="col-md-6"><strong>Max Capacity:</strong> <span id="viewTeamCapacity"></span></div>
+                    <div class="col-md-6"><strong>Current Players:</strong> <span id="viewTeamPlayerCount"></span></div>
+                    <div class="col-md-12"><strong>Assigned Coaches:</strong><br><span id="viewTeamCoaches" class="text-muted"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Team
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editSquadForm">
+                    <input type="hidden" id="editTeamId">
+
+                    <div class="mb-3">
+                        <label class="form-label">Team Name</label>
+                        <input type="text" class="form-control" id="editSquadName" required>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="editCategory" required>
+                                <option value="Junior(U18)">Junior(U18)</option>
+                                <option value="Junior(U16)">Junior(U16)</option>
+                                <option value="Senior">Senior</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-danger">Max Capacity</label>
+                            <input type="number" class="form-control border-danger" id="editMaxCapacity" min="15" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-primary">Assigned Coaches</label>
+                        <div class="coach-selection-box border-primary" id="editCoachCheckboxes"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success px-4" onclick="saveEdit()">
+                    <i class="bi bi-save me-1"></i>Update Team
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rosterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white border-bottom-0">
+                <h5 class="modal-title" id="rosterTitle">
+                    <i class="bi bi-people-fill me-2"></i>Team Roster
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <input type="hidden" id="rosterTeamId">
+
+                <div class="bg-white p-3 rounded shadow-sm border mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold text-primary m-0">
+                            <i class="bi bi-person-plus-fill me-2"></i>Assign Player
+                        </h6>
+                        <span class="badge bg-secondary" id="rosterCapacityBadge">Capacity: 0 / 0</span>
+                    </div>
+
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-9">
+                            <label class="form-label m-0 mb-1">Select Player</label>
+                            <select class="form-select form-select-sm" id="rosterNewPlayerId"></select>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <button class="btn btn-sm btn-success w-100" onclick="addPlayerToTeam()">
+                                <i class="bi bi-plus-circle me-1"></i>Assign
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Current Players</h6>
+                <div class="table-responsive bg-white rounded shadow-sm border" style="max-height: 250px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                        <tr>
+                            <th class="ps-3">Player Name</th>
+                            <th>Category</th>
+                            <th>Join Date</th>
+                            <th class="text-end pe-3">Remove</th>
+                        </tr>
+                        </thead>
+                        <tbody id="rosterTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-shield-x text-danger" style="font-size: 4rem;"></i>
+                <h4 class="mt-3">Are you sure?</h4>
+                <p class="text-muted">Delete <strong id="deleteSquadName" class="text-dark"></strong>?</p>
+                <input type="hidden" id="deleteId">
+            </div>
+            <div class="modal-footer border-0 d-flex justify-content-center bg-light">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger px-4" onclick="confirmDelete()">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        window.API_BASE = window.API_BASE || 'http://localhost:8100';
+        window.TOKEN_KEY = window.TOKEN_KEY || 'token';
+
+        let currentPermission = {
+            isAdmin: false,
+            category: '',
+            canView: false,
+            canManageTeam: false,
+            canManageRoster: false,
+            canDeleteTeam: false,
+            canAssignCoaches: false
+        };
+
+        let teams = [];
+        let teamViewModalInstance = null;
+        let teamEditModalInstance = null;
+        let teamRosterModalInstance = null;
+        let teamDeleteModalInstance = null;
+        let teamPageInitialized = false;
+
+        function getToken() {
+            return localStorage.getItem(window.TOKEN_KEY) || sessionStorage.getItem(window.TOKEN_KEY) || '';
+        }
+
+        function authHeaders(xhr) {
+            const token = getToken();
+            if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+        }
+
+        function getErrorMessage(xhr, defaultMsg = 'Operation failed') {
+            if (xhr.responseJSON) return xhr.responseJSON.msg || xhr.responseJSON.message || defaultMsg;
+            if (xhr.responseText) return xhr.responseText;
+            return defaultMsg;
+        }
+
+        function applyPermissionUI() {
+            if (!currentPermission.canView) {
+                const tabs = document.getElementById('squadTabs');
+                const content = document.getElementById('squadTabsContent');
+                if (tabs) tabs.style.display = 'none';
+                if (content) {
+                    content.innerHTML = `
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-shield-lock text-danger" style="font-size: 3rem;"></i>
+                            <h4 class="mt-3 text-danger">Access Denied</h4>
+                            <p class="text-muted mb-0">You do not have permission to access Team Management.</p>
+                        </div>
+                    </div>`;
+                }
+                return;
+            }
+
+            const addTab = document.getElementById('squad-add-tab');
+            if (addTab) addTab.style.display = currentPermission.canManageTeam ? '' : 'none';
+
+            const addCoachBox = document.getElementById('addCoachCheckboxes');
+            if (addCoachBox && !currentPermission.canAssignCoaches) {
+                addCoachBox.innerHTML = `<div class="text-muted small">Only Admin can assign coaches.</div>`;
+            }
+        }
+
+        function renderSquads(data) {
+            const tbody = document.getElementById('squadTableBody');
+            if (!tbody) return;
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No teams found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(team => {
+                const coachText = team.coachNames && team.coachNames.length ? team.coachNames.join(', ') : 'Not Assigned';
+
+                let actionButtons = '';
+
+                if (currentPermission.canView) {
+                    actionButtons += `<button class="btn btn-sm btn-outline-secondary me-1" onclick="openViewModal('${team.id}')" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>`;
+                }
+
+                actionButtons += `<button class="btn btn-sm btn-outline-info me-1" onclick="openRosterModal('${team.id}')">Roster</button>`;
+
+                if (currentPermission.canManageTeam) {
+                    actionButtons += `<button class="btn btn-sm btn-outline-primary me-1" onclick="openEditModal('${team.id}')">Edit</button>`;
+                }
+
+                if (currentPermission.canDeleteTeam) {
+                    const safeName = (team.name || '').replace(/'/g, "\\'");
+                    actionButtons += `<button class="btn btn-sm btn-outline-danger" onclick="openDelete('${team.id}', '${safeName}')">Delete</button>`;
+                }
+
+                return `
+                <tr>
+                    <td class="fw-bold">${team.name || ''}</td>
+                    <td>${team.category || ''}</td>
+                    <td>${coachText}</td>
+                    <td class="text-center">${team.playerCount || 0} / ${team.maxCapacity || 0}</td>
+                    <td class="text-end">${actionButtons}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function loadMyPermission() {
+            return $.ajax({
+                url: `${window.API_BASE}/team/myPermission`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        currentPermission = res.data || currentPermission;
+                        applyPermissionUI();
+                    } else {
+                        alert(res.msg || 'Failed to load permission.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load permission.'));
+                }
+            });
+        }
+
+        function loadTeams() {
+            $.ajax({
+                url: `${window.API_BASE}/team/getList`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        teams = res.data || [];
+                        renderSquads(teams);
+                    } else {
+                        alert(res.msg || 'Failed to load teams.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load teams.'));
+                }
+            });
+        }
+
+        function loadCoachOptions(containerId, selectedIds = []) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+
+            if (!currentPermission.canAssignCoaches) {
+                box.innerHTML = `<div class="text-muted small">Only Admin can assign coaches.</div>`;
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/team/coachOptions`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function (res) {
+                    const coaches = res.data || [];
+                    if (!coaches.length) {
+                        box.innerHTML = `<div class="text-muted small">No coaches found.</div>`;
+                        return;
+                    }
+                    box.innerHTML = coaches.map(c => {
+                        const checked = selectedIds.includes(String(c.id)) ? 'checked' : '';
+                        return `
+                        <div class="form-check">
+                            <input class="form-check-input coach-checkbox" type="checkbox" value="${c.id}" id="${containerId}_${c.id}" ${checked}>
+                            <label class="form-check-label" for="${containerId}_${c.id}">${(c.foreName || '')} ${(c.surName || '')}</label>
+                        </div>`;
+                    }).join('');
+                },
+                error: function (xhr) {
+                    box.innerHTML = `<div class="text-danger small">${getErrorMessage(xhr, 'Failed to load coaches.')}</div>`;
+                }
+            });
+        }
+
+        function collectCheckedCoachIds(containerId) {
+            return Array.from(document.querySelectorAll(`#${containerId} .coach-checkbox:checked`)).map(x => x.value);
+        }
+
+        function loadPlayerOptions(teamId) {
+            const select = document.getElementById('rosterNewPlayerId');
+            if (!select) return;
+
+            if (!currentPermission.canManageRoster) {
+                select.innerHTML = '<option value="">No permission</option>';
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/team/playerOptions`,
+                type: 'GET',
+                data: { teamId },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true)) {
+                        select.innerHTML = '<option value="">Failed to load players</option>';
+                        return;
+                    }
+
+                    const players = res.data || [];
+                    select.innerHTML = '<option value="">Select Player</option>';
+
+                    if (!players.length) {
+                        select.innerHTML = '<option value="">No matching players available</option>';
+                        return;
+                    }
+
+                    players.forEach(player => {
+                        const name = `${player.foreName || ''} ${player.surName || ''}`.trim();
+                        select.innerHTML += `<option value="${player.id}">${name} - ${player.category || ''}</option>`;
+                    });
+                },
+                error: function (xhr) {
+                    select.innerHTML = `<option value="">${getErrorMessage(xhr, 'Failed to load players')}</option>`;
+                }
+            });
+        }
+
+        function loadRoster(teamId) {
+            $.ajax({
+                url: `${window.API_BASE}/team/roster`,
+                type: 'GET',
+                data: { teamId },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    const tbody = document.getElementById('rosterTableBody');
+                    const badge = document.getElementById('rosterCapacityBadge');
+                    const title = document.getElementById('rosterTitle');
+                    if (!tbody) return;
+                    tbody.innerHTML = '';
+
+                    if (!(res.code === 200 || res.code === 0 || res.success === true)) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3">${res.msg || 'Failed to load roster.'}</td></tr>`;
+                        return;
+                    }
+
+                    const roster = res.data || [];
+                    const team = teams.find(t => String(t.id) === String(teamId));
+                    if (title) title.innerHTML = `<i class="bi bi-people-fill me-2"></i>${team ? team.name : 'Team'} Roster`;
+                    if (badge) badge.textContent = `Capacity: ${roster.length} / ${team ? team.maxCapacity : 0}`;
+
+                    if (!roster.length) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No players assigned yet.</td></tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = roster.map(player => {
+                        const joinDate = player.joinDate ? String(player.joinDate).substring(0, 10) : '';
+                        const removeBtn = currentPermission.canManageRoster
+                            ? `<button class="btn btn-sm btn-outline-danger" onclick="removePlayerFromTeam('${teamId}', '${player.playerId}')"><i class="bi bi-x"></i></button>`
+                            : '';
+                        return `
+                        <tr>
+                            <td class="ps-3">${player.playerName || ''}</td>
+                            <td>${player.category || ''}</td>
+                            <td>${joinDate}</td>
+                            <td class="text-end pe-3">${removeBtn}</td>
+                        </tr>`;
+                    }).join('');
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load roster.'));
+                }
+            });
+        }
+
+        window.searchSquads = function () {
+            const q = (document.getElementById('searchSquadInput').value || '').toLowerCase().trim();
+            if (!q) {
+                renderSquads(teams);
+                return;
+            }
+            const filtered = teams.filter(team =>
+                (team.name || '').toLowerCase().includes(q) ||
+                (team.category || '').toLowerCase().includes(q)
+            );
+            renderSquads(filtered);
+        };
+
+        window.submitAddSquadForm = function () {
+            if (!currentPermission.canManageTeam) {
+                alert('Permission Denied.');
+                return;
+            }
+
+            const payload = {
+                name: document.getElementById('addSquadName').value,
+                category: document.getElementById('addCategory').value,
+                maxCapacity: Number(document.getElementById('addMaxCapacity').value),
+                coachIds: currentPermission.canAssignCoaches ? collectCheckedCoachIds('addCoachCheckboxes') : []
+            };
+
+            $.ajax({
+                url: `${window.API_BASE}/team/add`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Team created successfully.');
+                        document.getElementById('addSquadForm').reset();
+                        loadCoachOptions('addCoachCheckboxes', []);
+                        loadTeams();
+                    } else {
+                        alert(res.msg || 'Add failed.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Add failed.'));
+                }
+            });
+        };
+
+        window.openViewModal = function (id) {
+            $.ajax({
+                url: `${window.API_BASE}/team/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load team detail.');
+                        return;
+                    }
+
+                    const team = res.data;
+                    document.getElementById('viewTeamName').innerText = team.name || '';
+                    document.getElementById('viewTeamCategory').innerText = team.category || '';
+                    document.getElementById('viewTeamCapacity').innerText = team.maxCapacity || 0;
+                    document.getElementById('viewTeamPlayerCount').innerText = team.playerCount || 0;
+                    document.getElementById('viewTeamCoaches').innerText =
+                        (team.coachNames && team.coachNames.length) ? team.coachNames.join(', ') : 'Not Assigned';
+
+                    teamViewModalInstance.show();
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load team detail.'));
+                }
+            });
+        };
+
+        window.openEditModal = function (id) {
+            if (!currentPermission.canManageTeam) {
+                alert('Permission Denied.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/team/getDetail`,
+                type: 'GET',
+                data: { id: String(id) },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (!(res.code === 200 || res.code === 0 || res.success === true) || !res.data) {
+                        alert(res.msg || 'Failed to load team detail.');
+                        return;
+                    }
+
+                    const team = res.data;
+                    document.getElementById('editTeamId').value = team.id || '';
+                    document.getElementById('editSquadName').value = team.name || '';
+                    document.getElementById('editCategory').value = team.category || '';
+                    document.getElementById('editMaxCapacity').value = team.maxCapacity || '';
+
+                    const selectedIds = (team.coachIds || []).map(String);
+                    loadCoachOptions('editCoachCheckboxes', selectedIds);
+
+                    teamEditModalInstance.show();
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load team detail.'));
+                }
+            });
+        };
+
+        window.saveEdit = function () {
+            if (!currentPermission.canManageTeam) {
+                alert('Permission Denied.');
+                return;
+            }
+
+            const payload = {
+                id: document.getElementById('editTeamId').value,
+                name: document.getElementById('editSquadName').value,
+                category: document.getElementById('editCategory').value,
+                maxCapacity: Number(document.getElementById('editMaxCapacity').value),
+                coachIds: currentPermission.canAssignCoaches ? collectCheckedCoachIds('editCoachCheckboxes') : null
+            };
+
+            $.ajax({
+                url: `${window.API_BASE}/team/update`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Team updated successfully.');
+                        teamEditModalInstance.hide();
+                        loadTeams();
+                    } else {
+                        alert(res.msg || 'Update failed.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Update failed.'));
+                }
+            });
+        };
+
+        window.openRosterModal = function (teamId) {
+            document.getElementById('rosterTeamId').value = teamId;
+            loadPlayerOptions(teamId);
+            loadRoster(teamId);
+            teamRosterModalInstance.show();
+        };
+
+        window.addPlayerToTeam = function () {
+            if (!currentPermission.canManageRoster) {
+                alert('Permission Denied.');
+                return;
+            }
+
+            const teamId = document.getElementById('rosterTeamId').value;
+            const playerId = document.getElementById('rosterNewPlayerId').value;
+            if (!teamId || !playerId) {
+                alert('Please select a player.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/team/assignPlayer`,
+                type: 'POST',
+                data: { teamId, playerId },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        loadRoster(teamId);
+                        loadTeams();
+                    } else {
+                        alert(res.msg || 'Assign failed.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Assign failed.'));
+                }
+            });
+        };
+
+        window.removePlayerFromTeam = function (teamId, playerId) {
+            if (!currentPermission.canManageRoster) {
+                alert('Permission Denied.');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/team/removePlayer`,
+                type: 'DELETE',
+                data: { teamId, playerId },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        loadRoster(teamId);
+                        loadTeams();
+                    } else {
+                        alert(res.msg || 'Remove failed.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Remove failed.'));
+                }
+            });
+        };
+
+        window.openDelete = function (id, name) {
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deleteSquadName').innerText = name || '';
+            teamDeleteModalInstance.show();
+        };
+
+        window.confirmDelete = function () {
+            const id = document.getElementById('deleteId').value;
+            $.ajax({
+                url: `${window.API_BASE}/team/delete`,
+                type: 'DELETE',
+                data: { id },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        teamDeleteModalInstance.hide();
+                        loadTeams();
+                    } else {
+                        alert(res.msg || 'Delete failed.');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Delete failed.'));
+                }
+            });
+        };
+
+        window.initTeamListPage = function () {
+            if (!teamViewModalInstance) {
+                teamViewModalInstance = new bootstrap.Modal(document.getElementById('viewModal'));
+            }
+            if (!teamEditModalInstance) {
+                teamEditModalInstance = new bootstrap.Modal(document.getElementById('editModal'));
+            }
+            if (!teamRosterModalInstance) {
+                teamRosterModalInstance = new bootstrap.Modal(document.getElementById('rosterModal'));
+            }
+            if (!teamDeleteModalInstance) {
+                teamDeleteModalInstance = new bootstrap.Modal(document.getElementById('deleteModal'));
+            }
+
+            if (teamPageInitialized) {
+                loadTeams();
+                return;
+            }
+
+            teamPageInitialized = true;
+
+            loadMyPermission().done(function () {
+                if (currentPermission.canView) {
+                    loadTeams();
+                    loadCoachOptions('addCoachCheckboxes', []);
+                }
+            });
+        };
+
+        $(function () {
+            window.initTeamListPage();
+        });
+    })();
+</script>

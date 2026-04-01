@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE Club [
+        <!ELEMENT Club (member*)>
+        <!ELEMENT member (name,address,(guardian|parent),payments)>
+        <!ELEMENT name (firstName,lastName)>
+        <!ELEMENT firstName (#PCDATA)>
+        <!ELEMENT lastName (#PCDATA)>
+        <!ELEMENT address (number,street,town)>
+        <!ELEMENT number (#PCDATA)>
+        <!ELEMENT street (#PCDATA)>
+        <!ELEMENT town (#PCDATA)>
+        <!ELEMENT guardian (#PCDATA)>
+        <!ELEMENT parent (#PCDATA)>
+        <!ELEMENT payments (payment+)>
+        <!ELEMENT payment (amount,date)>
+        <!ELEMENT amount (#PCDATA)>
+        <!ELEMENT date (#PCDATA)>
+        <!ATTLIST member id ID #REQUIRED>
+        ]>
+<Club>
+    <!-- Fixed Error 1: member id must start with letter (changed "1" to "a1") -->
+    <member id="a1">
+        <name>
+            <firstName>Bam Bam</firstName>
+            <lastName>Debris</lastName>
+        </name>
+        <address>
+            <!-- Fixed Error 2: Added missing <number> element required by DTD -->
+            <number>1</number>
+            <street>main street</street>
+            <town>Birmingham</town>
+        </address>
+        <parent>Barney Debris</parent>
+        <payments>
+            <payment>
+                <!-- Fixed Error 3: Added missing closing tag ">" for <amount> element -->
+                <amount>£5</amount>
+                <date>12/3/2010</date>
+            </payment>
+        </payments>
+    </member>
+
+    <member id="a2">
+        <name>
+            <firstName>Pebbles</firstName>
+            <lastName>Moonstone</lastName>
+        </name>
+        <address>
+            <number>11</number>
+            <street>main street</street>
+            <town>Birmingham</town>
+        </address>
+        <guardian>Dino</guardian>
+        <payments>
+            <payment>
+                <amount>£12</amount>
+                <date>12/3/2012</date>
+            </payment>
+        </payments>
+    </member>
+
+    <member id="a3">
+        <name>
+            <firstName>Bart</firstName>
+            <lastName>Timson</lastName>
+        </name>
+        <address>
+            <number>1</number>
+            <street>evergreen terrace</street>
+            <town>Springfield</town>
+        </address>
+        <!-- Fixed Error 4: DTD requires EITHER guardian OR parent, not both -->
+        <!-- Kept only parent element as it appears more appropriate -->
+        <parent>Homer Timson</parent>
+        <payments>
+            <payment>
+                <amount>£10</amount>
+                <date>11/3/2012</date>
+            </payment>
+        </payments>
+    </member>
+
+    <member id="a4">
+        <name>
+            <firstName>Lisa</firstName>
+            <lastName>Timson</lastName>
+        </name>
+        <address>
+            <number>11</number>
+            <street>evergreen terrace</street>
+            <town>Springfield</town>
+        </address>
+        <guardian>Dino</guardian>
+        <payments>
+            <payment>
+                <amount>£12</amount>
+                <!-- Fixed Error 5: Added missing <date> element required by DTD -->
+                <date>12/3/2012</date>
+            </payment>
+        </payments>
+    </member>
+
+</Club>

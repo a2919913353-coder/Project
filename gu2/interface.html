@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Member Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #eaf4f0;
+            --sidebar-bg: #114232;
+            --theme-green: #198754;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .login-card {
+            display: flex;
+            width: 100%;
+            max-width: 900px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(17, 66, 50, 0.15);
+            overflow: hidden;
+            min-height: 550px;
+        }
+
+        /* Left Panel: Rugby Image with Green Gradient Overlay */
+        .brand-panel {
+            width: 45%;
+            background: linear-gradient(135deg, rgba(17, 66, 50, 0.85) 0%, rgba(25, 135, 84, 0.85) 100%),
+            url('https://images.unsplash.com/photo-1518659103980-b2d9d13db1b7?q=80&w=1000&auto=format&fit=crop') center/cover no-repeat;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-panel {
+            width: 55%;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: #fff;
+        }
+
+        .decoration-line {
+            height: 3px;
+            width: 50px;
+            background: #ffc107;
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+
+        .sqa-badge {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        /* Input Field Styling */
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-right: none;
+            color: #6c757d;
+        }
+        .form-control {
+            background-color: #f8f9fa;
+            border-left: none;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: var(--theme-green);
+            background-color: #fff;
+        }
+        .form-control:focus + .input-group-text,
+        .input-group:focus-within .input-group-text {
+            background-color: #fff;
+            border-color: var(--theme-green);
+            color: var(--theme-green);
+        }
+        .input-group:focus-within .form-control {
+            border-color: var(--theme-green);
+        }
+
+        /* Custom Button */
+        .btn-theme {
+            background-color: var(--sidebar-bg);
+            color: #fff;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-theme:hover {
+            background-color: var(--theme-green);
+            color: #fff;
+        }
+
+        .theme-link {
+            color: var(--sidebar-bg);
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+        .theme-link:hover {
+            color: var(--theme-green);
+        }
+
+        @media (max-width: 768px) {
+            .login-card { flex-direction: column; height: auto; }
+            .brand-panel { width: 100%; padding: 40px 20px; min-height: 250px; }
+            .form-panel { width: 100%; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <div class="brand-panel">
+        <div class="mt-2">
+            <i class="bi bi-shield-shaded text-warning" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+            <h3 class="fw-bold m-0">Simply Rugby</h3>
+            <div class="decoration-line"></div>
+            <p class="text-white-50 small" style="letter-spacing: 2px;">MEMBER MANAGEMENT SYSTEM</p>
+        </div>
+
+        <div class="my-4">
+            <p class="fst-italic text-white-50 px-3">
+                "Organize fixtures, manage player profiles, and track skills—all in one secure place."
+            </p>
+        </div>
+
+        <div class="sqa-badge">
+            <i class="bi bi-patch-check-fill text-warning"></i>
+            <span>SQA APPROVED PROJECT</span>
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <div class="mb-4">
+            <h2 class="fw-bold text-dark">Welcome Back</h2>
+            <p class="text-muted">Please enter your details to sign in.</p>
+        </div>
+
+        <form onsubmit="return handleLogin(event)">
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">SRU ID / EMAIL</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <input type="text" class="form-control" placeholder="e.g. member@sru.org" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">PASSWORD</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" class="form-control" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
+                </div>
+                <a href="#" class="small theme-link">Forgot Password?</a>
+            </div>
+
+            <div class="d-grid mb-4">
+                <button type="submit" class="btn btn-theme btn-lg" id="loginBtn">
+                    Sign In <i class="bi bi-arrow-right-short ms-1"></i>
+                </button>
+            </div>
+
+            <div class="text-center text-muted small">
+                Don't have an account?
+                <a href="#" class="theme-link">Apply for Membership</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    function handleLogin(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('loginBtn');
+        const originalText = btn.innerHTML;
+
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Authenticating...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 1000);
+    }
+</script>
+</body>
+</html>

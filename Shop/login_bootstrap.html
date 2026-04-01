@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/icons/bootstrap-icons.min.css">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            background: radial-gradient(1200px 800px at 10% 10%, #c084fc33, transparent 60%),
+            radial-gradient(1000px 700px at 90% 20%, #60a5fa33, transparent 60%),
+            linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #db2777 100%);
+            background-attachment: fixed;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .brand-badge {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: #fff;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-11 col-lg-5 col-md-7 col-sm-9">
+            <div class="card shadow glass-card border-0">
+                <div class="card-body p-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="brand-badge">SQA</div>
+                        <div>
+                            <h1 class="h4 fw-semibold">Welcome, Simply Rugby</h1>
+                            <p class="text-body-secondary mb-0">Please login to your account</p>
+                        </div>
+                        <div class="ms-auto">
+                            <i class="bi bi-moon-stars text-body-secondary"></i>
+                        </div>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-floating mb-4">
+                            <input type="email" id="email" class="form-control" placeholder="name@example.com" required>
+                            <label for="email"><i class="bi bi-envelope me-1"></i>Email</label>
+                        </div>
+
+                        <div class="form-floating mb-2">
+                            <input type="password" id="password" class="form-control" placeholder="password" required>
+                            <label for="password"><i class="bi bi-lock me-1"></i>Password</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <input class="form-check-input" type="checkbox" id="remember" checked>
+                                <label for="remember" class="form-check-label">Remember me</label>
+                            </div>
+                            <a href="forget_bootstrap.html"
+                               class="small link-light link-underline-opacity-0 link-underline-opacity-100-hover">
+                                Forget password?
+                            </a>
+                        </div>
+
+                        <button id="loginBtn" type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                        </button>
+
+                        <div class="text-center text-body-secondary small">
+                            No account?
+                            <a href="register_bootstrap.html" class="mx-1 link-light">Register now!</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8100';
+    const TOKEN_KEY = 'token';
+
+    function clearOldTokens() {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem('simply_rugby_token');
+        sessionStorage.removeItem('simply_rugby_token');
+    }
+
+    function saveToken(token) {
+        const remember = $('#remember').is(':checked');
+        clearOldTokens();
+
+        if (remember) {
+            localStorage.setItem(TOKEN_KEY, token);
+        } else {
+            sessionStorage.setItem(TOKEN_KEY, token);
+        }
+    }
+
+    function submitLogin() {
+        const email = $('#email').val().trim();
+        const password = $('#password').val().trim();
+
+        if (!email || !password) {
+            alert('Please enter email and password.');
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/member/login`,
+            type: 'POST',
+            data: {
+                email: email,
+                password: password
+            },
+            success: function (res) {
+                if (res.code === 200 || res.code === 0 || res.success === true) {
+                    saveToken(res.data);
+                    alert('Login successful!');
+                    window.location.href = 'gu2home.html';
+                } else {
+                    alert(res.msg || res.message || 'Login failed.');
+                }
+            },
+            error: function (xhr) {
+                let msg = 'Server error during login.';
+                if (xhr.responseJSON) {
+                    msg = xhr.responseJSON.msg || xhr.responseJSON.message || msg;
+                } else if (xhr.responseText) {
+                    msg = xhr.responseText;
+                }
+                alert(msg);
+            }
+        });
+    }
+
+    $(function () {
+        $('#loginForm').on('submit', function (e) {
+            e.preventDefault();
+            submitLogin();
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#1b4332"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Simply-Rugby Integrated Dashboard</title>
+
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link href="../css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            background-color: #f4f9f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar-custom {
+            background-color: #1b4332 !important;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .sidebar-custom .nav-link {
+            color: #b7e4c7 !important;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-custom .nav-link:hover,
+        .sidebar-custom .nav-link.active {
+            background-color: #2d6a4f !important;
+            color: #ffffff !important;
+            transform: translateX(5px);
+        }
+
+        .sidebar-bottom-btn {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .sidebar-bottom-btn:hover {
+            opacity: 1 !important;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff !important;
+        }
+
+        .top-header {
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .breadcrumb-item a {
+            color: #6c757d;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item.active {
+            color: #1b4332;
+            font-weight: bold;
+        }
+
+        .time-badge {
+            background-color: #e8f5e9;
+            color: #2d6a4f;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .carousel-custom-img {
+            height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .carousel-caption-custom {
+            background: linear-gradient(to top, rgba(27, 67, 50, 0.9), transparent);
+            border-radius: 0 0 12px 12px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding-bottom: 30px;
+        }
+
+        .notice-bar {
+            background-color: #d8f3dc;
+            color: #1b4332;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 5px solid #2d6a4f;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .section-title {
+            color: #1b4332;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .match-card, .player-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .match-card:hover, .player-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(45, 106, 79, 0.15);
+        }
+
+        .vs-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #dee2e6;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="vh-100 d-flex">
+
+<div id="sidebar" class="sidebar-custom flex-column flex-shrink-0 p-3 text-white d-none" style="width: 280px;">
+    <a href="/" class="d-flex align-items-center justify-content-center mb-4 mt-2 text-white text-decoration-none w-100">
+        <i class="bi bi-trophy-fill text-warning fs-3 me-2"></i>
+        <span class="fs-4 fw-bold">Simply-Rugby</span>
+    </a>
+
+    <ul class="nav flex-column mb-auto mt-2">
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center active" data-url="null" data-title="Dashboard" data-parent="Home">
+                <i class="bi bi-house-door-fill me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Home</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" id="menu-member-management" style="display: none;">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/member-list.html"
+               data-title="Member Management"
+               data-parent="Home">
+                <i class="bi bi-people-fill me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Member Management</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" id="menu-skill-management" style="display: none;">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/skill-list.html"
+               data-title="Skill Assessment" data-parent="Home">
+                <i class="bi bi-clipboard2-data-fill me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Skill Assessment</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" id="menu-team-management" style="display: none;">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/team-list.html"
+               data-title="Team Management"
+               data-parent="Home">
+                <i class="bi bi-diagram-3-fill me-3 fs-5"></i>
+                <span class="fw-semibold">Team Management</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/game-list.html"
+               data-title="Game Management" data-parent="Home">
+                <i class="bi bi-trophy-fill me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Game Management</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" id="menu-training-management" style="display: none;">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/training-list.html"
+               data-title="Training Management" data-parent="Home">
+                <i class="bi bi-activity me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Training Management</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" id="menu-notification-management" style="display: none;">
+            <a href="#" class="nav-link menu-item py-2 px-3 d-flex align-items-center"
+               data-url="../pages/notification-list.html"
+               data-title="Notification" data-parent="Home">
+                <i class="bi bi-bell-fill me-3 fs-5"></i>
+                <span style="font-size: 1.05rem;" class="fw-semibold">Notification</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="mb-auto"></div>
+    <div class="mt-auto pt-3 border-top border-light border-opacity-25 w-100" id="sidebarUserArea"></div>
+</div>
+
+<main class="main-content flex-grow-1 d-flex flex-column h-100" id="main-content">
+    <div class="top-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#" id="breadcrumbParent">Dashboard</a></li>
+                <li class="breadcrumb-item active" id="breadcrumbCurrent" aria-current="page">Home Overview</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex align-items-center gap-4">
+            <div class="time-badge shadow-sm d-none d-md-block" id="currentTime">
+                <i class="bi bi-clock me-1"></i> Loading time...
+            </div>
+            <div id="headerRightArea" class="d-flex align-items-center gap-3"></div>
+        </div>
+    </div>
+
+    <div class="flex-grow-1 px-4 py-4 overflow-auto" id="mainBody">
+        <div id="rugbyCarousel" class="carousel slide mb-4 shadow-sm rounded-4 overflow-hidden" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#rugbyCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#rugbyCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#rugbyCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+            <div class="carousel-inner bg-dark">
+                <div class="carousel-item active">
+                    <img src="../image/Rugby.jpg" class="w-100 carousel-custom-img" alt="Championship Finals">
+                    <div class="carousel-caption carousel-caption-custom d-none d-md-block">
+                        <h5 class="fw-bold text-white">Championship Finals</h5>
+                        <p class="text-white-50 mb-0">Experience the thrill of the ultimate rugby showdown.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="../image/Rugby1.jpg" class="w-100 carousel-custom-img" alt="Youth Training Camp">
+                    <div class="carousel-caption carousel-caption-custom d-none d-md-block">
+                        <h5 class="fw-bold text-white">Youth Training Camp</h5>
+                        <p class="text-white-50 mb-0">Fostering the next generation of rugby stars.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="../image/Rugby2.jpg" class="w-100 carousel-custom-img" alt="Annual Club Meeting">
+                    <div class="carousel-caption carousel-caption-custom d-none d-md-block">
+                        <h5 class="fw-bold text-white">Annual Club Meeting</h5>
+                        <p class="text-white-50 mb-0">Join us this weekend to discuss team strategies.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#rugbyCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#rugbyCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+            </button>
+        </div>
+
+        <div class="notice-bar shadow-sm">
+            <i class="bi bi-megaphone-fill me-2"></i>
+            <strong>Notice:</strong> The upcoming training session has been updated. Please check the schedule.
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0"><i class="bi bi-calendar-event me-2"></i>Upcoming Matches</h5>
+            <button class="btn btn-outline-success btn-sm fw-bold" id="toggleMoreBtn" onclick="toggleMoreMatches()">
+                <i class="bi bi-chevron-down me-1" id="toggleIcon"></i>
+                <span id="toggleText">Load More</span>
+            </button>
+        </div>
+
+        <div class="row g-4 mb-3" id="upcomingMatchesRow">
+            <div class="col-12">
+                <div class="text-center text-muted py-4 bg-white rounded shadow-sm">Loading upcoming matches...</div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4 fade-in" id="extraMatches" style="display: none;"></div>
+
+        <h5 class="section-title mt-5"><i class="bi bi-clock-history me-2 text-secondary"></i>Match History</h5>
+        <div class="row g-4 mb-4" id="matchHistoryRow">
+            <div class="col-12">
+                <div class="text-center text-muted py-4 bg-white rounded shadow-sm">Loading match history...</div>
+            </div>
+        </div>
+
+        <h5 class="section-title mt-5"><i class="bi bi-star-fill me-2 text-warning"></i>Featured Players</h5>
+        <div class="row g-4 mb-3" id="featuredPlayersRow">
+            <div class="col-12">
+                <div class="text-center text-muted py-4 bg-white rounded shadow-sm">Loading player information...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center bg-white text-muted py-3 border-top small">
+        &copy; 2026 www.simple-rugby.com | All Rights Reserved.
+    </div>
+</main>
+
+<script>
+    window.API_BASE = 'http://localhost:8100';
+    window.TOKEN_KEY = 'token';
+
+    function getToken() {
+        return localStorage.getItem(window.TOKEN_KEY)
+            || localStorage.getItem('simply_rugby_token')
+            || sessionStorage.getItem(window.TOKEN_KEY)
+            || sessionStorage.getItem('simply_rugby_token')
+            || '';
+    }
+
+    function authHeaders(xhr) {
+        const token = getToken();
+        if (token) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            xhr.setRequestHeader('token', token);
+        }
+    }
+
+    function startClock() {
+        function updateClock() {
+            const now = new Date();
+            const dateText = now.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            const timeText = now.toLocaleTimeString('en-GB');
+            $('#currentTime').html(`<i class="bi bi-clock me-1"></i> ${dateText} | ${timeText}`);
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    function controlMemberMenuByRole() {
+        $.ajax({
+            url: `${window.API_BASE}/member/managementPermission`,
+            type: 'GET',
+            beforeSend: authHeaders,
+            success: function (res) {
+                const canView = !!(res.data && res.data.canView);
+                $('#menu-member-management').toggle(canView);
+            },
+            error: function () {
+                $('#menu-member-management').hide();
+            }
+        });
+    }
+
+    function controlSkillMenuByRole() {
+        const token = getToken();
+        if (!token) {
+            $('#menu-skill-management').hide();
+            return;
+        }
+
+        $.ajax({
+            url: `${window.API_BASE}/skill/myPermission`,
+            type: 'GET',
+            beforeSend: authHeaders,
+            success: function (res) {
+                const canView = !!(res.data && res.data.canView);
+                $('#menu-skill-management').toggle(canView);
+            },
+            error: function () {
+                $('#menu-skill-management').hide();
+            }
+        });
+    }
+
+    function controlTeamMenuByRole() {
+        const token = getToken();
+        if (!token) {
+            $('#menu-team-management').hide();
+            return;
+        }
+
+        $.ajax({
+            url: `${window.API_BASE}/team/myPermission`,
+            type: 'GET',
+            beforeSend: authHeaders,
+            success: function (res) {
+                const canView = !!(res.data && res.data.canView);
+                $('#menu-team-management').toggle(canView);
+            },
+            error: function () {
+                $('#menu-team-management').hide();
+            }
+        });
+    }
+
+    function controlTrainingMenuByRole() {
+        const token = getToken();
+        if (!token) {
+            $('#menu-training-management').hide();
+            return;
+        }
+
+        $.ajax({
+            url: `${window.API_BASE}/training/myPermission`,
+            type: 'GET',
+            beforeSend: authHeaders,
+            success: function (res) {
+                const canView = !!(res.data && res.data.canView);
+                $('#menu-training-management').toggle(canView);
+            },
+            error: function () {
+                $('#menu-training-management').hide();
+            }
+        });
+    }
+
+    function controlNotificationMenuByRole() {
+        const token = getToken();
+        if (!token) {
+            $('#menu-notification-management').hide();
+            return;
+        }
+
+        $.ajax({
+            url: `${window.API_BASE}/notification/myPermission`,
+            type: 'GET',
+            beforeSend: authHeaders,
+            success: function (res) {
+                const canView = !!(res.data && res.data.canView);
+                $('#menu-notification-management').toggle(canView);
+            },
+            error: function () {
+                $('#menu-notification-management').hide();
+            }
+        });
+    }
+
+    $(function () {
+        startClock();
+        checkUserInfo();
+
+        function checkUserInfo() {
+            const token = getToken();
+            if (!token) {
+                setupVisitorView();
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/member/getMemberInfo`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if ((res.code === 200 || res.code === 0) && res.data) {
+                        setupLoggedInView(res.data);
+                    } else {
+                        setupVisitorView();
+                    }
+                },
+                error: function () {
+                    setupVisitorView();
+                }
+            });
+        }
+
+        function setupVisitorView() {
+            $('#sidebar').addClass('d-none').removeClass('d-flex');
+
+            $('#headerRightArea').html(`
+                <a href="login_bootstrap.html" class="btn btn-outline-success fw-bold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                </a>
+            `);
+
+            $('#sidebarUserArea').empty();
+            $('#menu-member-management').hide();
+            $('#menu-team-management').hide();
+            $('#menu-skill-management').hide();
+            $('#menu-training-management').hide();
+            $('#menu-notification-management').hide();
+        }
+
+        function setupLoggedInView(userData) {
+            $('#sidebar').removeClass('d-none').addClass('d-flex');
+
+            let avatarSrc = userData.avatar ? userData.avatar : '../image/Hongkongdoll.webp';
+
+            $('#headerRightArea').html(`
+                <a href="#" class="text-secondary position-relative me-3">
+                    <i class="bi bi-bell-fill fs-5"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                </a>
+                <img src="${avatarSrc}" alt="Avatar" width="42" height="42"
+                     class="rounded-circle border border-2 border-success shadow-sm"
+                     style="object-fit: cover; cursor: pointer;">
+            `);
+
+            $('#sidebarUserArea').html(`
+                <ul class="nav flex-column w-100">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link text-white-50 d-flex align-items-center py-2 sidebar-bottom-btn" id="myAccountBtn">
+                            <i class="bi bi-person fs-5 me-3"></i> <span>My account</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a href="#" id="signOutBtn" class="nav-link text-white-50 d-flex align-items-center py-2 sidebar-bottom-btn">
+                            <i class="bi bi-box-arrow-left fs-5 me-3"></i> <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            `);
+
+            controlMemberMenuByRole();
+            controlTeamMenuByRole();
+            controlSkillMenuByRole();
+            controlTrainingMenuByRole();
+            controlNotificationMenuByRole();
+        }
+
+        let currentLoadedUrl = '';
+
+        $(document).on('click', '.menu-item', function (e) {
+            e.preventDefault();
+
+            const $this = $(this);
+            const url = $this.data('url');
+            const title = $this.data('title');
+            const parent = $this.data('parent');
+
+            $('.menu-item').removeClass('active text-white');
+            $this.addClass('active text-white');
+
+            $('#breadcrumbCurrent').text(title || 'Home');
+            $('#breadcrumbParent').text(parent || 'Dashboard');
+
+            if (!url || url === "null") {
+                currentLoadedUrl = '';
+                location.reload();
+                return;
+            }
+
+            if (currentLoadedUrl === url) {
+                return;
+            }
+
+            currentLoadedUrl = url;
+
+            $('#mainBody').load(url, function () {
+                if (typeof window.initMemberListPage === 'function' && url.includes('member-list.html')) {
+                    window.initMemberListPage();
+                }
+            });
+        });
+
+        $(document).on('click', '#myAccountBtn', function (e) {
+            e.preventDefault();
+            currentLoadedUrl = '../pages/my-account.html';
+            $('.menu-item').removeClass('active text-white');
+            $('#breadcrumbParent').text('Home');
+            $('#breadcrumbCurrent').text('My Account');
+            $('#mainBody').load('../pages/my-account.html');
+        });
+
+        $(document).on('click', '#signOutBtn', function (e) {
+            e.preventDefault();
+            localStorage.removeItem(window.TOKEN_KEY);
+            sessionStorage.removeItem(window.TOKEN_KEY);
+            localStorage.removeItem('simply_rugby_token');
+            sessionStorage.removeItem('simply_rugby_token');
+            window.location.href = 'login_bootstrap.html';
+        });
+    });
+
+    function toggleMoreMatches() {
+        const extraMatches = document.getElementById('extraMatches');
+        const toggleText = document.getElementById('toggleText');
+        const toggleIcon = document.getElementById('toggleIcon');
+
+        if (!extraMatches || !toggleText || !toggleIcon) return;
+
+        if (extraMatches.style.display === 'none' || extraMatches.style.display === '') {
+            extraMatches.style.display = 'flex';
+            toggleText.textContent = 'Show Less';
+            toggleIcon.className = 'bi bi-chevron-up me-1';
+        } else {
+            extraMatches.style.display = 'none';
+            toggleText.textContent = 'Load More';
+            toggleIcon.className = 'bi bi-chevron-down me-1';
+        }
+    }
+</script>
+</body>
+</html>

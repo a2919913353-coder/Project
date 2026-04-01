@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Full System Map</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* 侧边栏样式 */
+        .sidebar { width: 280px; min-height: 100vh; background-color: #212529; color: white; }
+        .nav-link { color: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: space-between; }
+        .nav-link:hover, .nav-link.active { color: #fff; background-color: rgba(255,255,255,0.1); }
+        .nav-link i.bi-chevron-right { transition: transform 0.3s; font-size: 0.8em; }
+        .nav-link[aria-expanded="true"] i.bi-chevron-right { transform: rotate(90deg); }
+
+        /* 子菜单缩进 */
+        .submenu { background-color: rgba(0,0,0,0.25); list-style: none; padding-left: 0; margin-bottom: 0; }
+        .submenu .nav-link { padding-left: 3rem; font-size: 0.9em; }
+
+        .main-content { background-color: #f4f6f9; flex-grow: 1; }
+
+        /* 卡片悬停效果 */
+        .dashboard-card { transition: transform 0.2s; border: none; }
+        .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+        .icon-box { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 1.5rem; color: white; }
+    </style>
+</head>
+<body class="d-flex">
+
+<div class="sidebar d-flex flex-column flex-shrink-0 p-3">
+    <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+        <i class="bi bi-trophy-fill me-2 fs-4"></i>
+        <span class="fs-4 fw-bold">Simply Rugby</span>
+    </a>
+    <small class="text-muted mb-3 ms-1">System Master View</small>
+    <hr>
+
+    <ul class="nav nav-pills flex-column mb-auto" id="menu">
+
+        <li class="nav-item mb-1">
+            <a href="#" class="nav-link active">
+                <span><i class="bi bi-speedometer2 me-2"></i>Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item mb-1">
+            <a href="#submenu1" class="nav-link collapsed" data-bs-toggle="collapse">
+                <span><i class="bi bi-people me-2"></i>Member Mgmt</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div class="collapse show" id="submenu1"> <ul class="submenu">
+                <li><a href="#" class="nav-link">New Registration</a></li>
+                <li><a href="#" class="nav-link">Search Members</a></li>
+                <li><a href="#" class="nav-link">Junior Guardians</a></li>
+                <li><a href="#" class="nav-link">Archive (Inactive)</a></li>
+            </ul>
+            </div>
+        </li>
+
+        <li class="nav-item mb-1">
+            <a href="#submenu2" class="nav-link collapsed" data-bs-toggle="collapse">
+                <span><i class="bi bi-clipboard-data me-2"></i>Skill Profiles</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div class="collapse show" id="submenu2">
+                <ul class="submenu">
+                    <li><a href="#" class="nav-link">Create Assessment</a></li>
+                    <li><a href="#" class="nav-link">View History/Trends</a></li>
+                    <li><a href="#" class="nav-link">Standard Skill Sets</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item mb-1">
+            <a href="#submenu3" class="nav-link collapsed" data-bs-toggle="collapse">
+                <span><i class="bi bi-calendar-event me-2"></i>Fixtures & Results</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div class="collapse show" id="submenu3">
+                <ul class="submenu">
+                    <li><a href="#" class="nav-link">Manage Fixtures</a></li>
+                    <li><a href="#" class="nav-link">Record Match Scores</a></li>
+                    <li><a href="#" class="nav-link">Team Selection</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item mb-1">
+            <a href="#submenu4" class="nav-link collapsed" data-bs-toggle="collapse">
+                <span><i class="bi bi-cone-striped me-2"></i>Training Sessions</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div class="collapse show" id="submenu4">
+                <ul class="submenu">
+                    <li><a href="#" class="nav-link">Schedule Session</a></li>
+                    <li><a href="#" class="nav-link">Attendance Log</a></li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="nav-item mb-1 mt-3">
+            <a href="#submenu5" class="nav-link collapsed" data-bs-toggle="collapse">
+                <span><i class="bi bi-gear me-2"></i>System Admin</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div class="collapse" id="submenu5"> <ul class="submenu">
+                <li><a href="#" class="nav-link">User Accounts</a></li>
+                <li><a href="#" class="nav-link">Access Control</a></li>
+            </ul>
+            </div>
+        </li>
+    </ul>
+    <hr>
+    <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+            <img src="https://ui-avatars.com/api/?name=Admin&background=dc3545&color=fff" width="32" height="32" class="rounded-circle me-2">
+            <strong>System Admin</strong>
+        </a>
+    </div>
+</div>
+
+<main class="main-content p-4 overflow-auto">
+    <header class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">System Overview</h2>
+            <p class="text-muted">Complete Function Map & Module Architecture</p>
+        </div>
+        <button class="btn btn-primary"><i class="bi bi-download me-2"></i>Export Report</button>
+    </header>
+
+    <h5 class="text-secondary mb-3">Core Modules</h5>
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="icon-box bg-primary mb-3"><i class="bi bi-people"></i></div>
+                    <h5 class="card-title">Member Management</h5>
+                    <ul class="list-unstyled text-muted small mt-3">
+                        <li><i class="bi bi-check2 me-2"></i>Player Registration</li>
+                        <li><i class="bi bi-check2 me-2"></i>Guardian Consent (GDPR)</li>
+                        <li><i class="bi bi-check2 me-2"></i>Profile Updates</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="icon-box bg-success mb-3"><i class="bi bi-clipboard-data"></i></div>
+                    <h5 class="card-title">Skill Assessments</h5>
+                    <ul class="list-unstyled text-muted small mt-3">
+                        <li><i class="bi bi-check2 me-2"></i>Create New Assessment</li>
+                        <li><i class="bi bi-check2 me-2"></i>Track Longitudinal Progress</li>
+                        <li><i class="bi bi-check2 me-2"></i>View Team Statistics</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="icon-box bg-warning mb-3"><i class="bi bi-calendar-event"></i></div>
+                    <h5 class="card-title">Game Management</h5>
+                    <ul class="list-unstyled text-muted small mt-3">
+                        <li><i class="bi bi-check2 me-2"></i>Fixture Scheduling</li>
+                        <li><i class="bi bi-check2 me-2"></i>Match Result Logging</li>
+                        <li><i class="bi bi-check2 me-2"></i>Opponent Database</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card dashboard-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="icon-box bg-info mb-3"><i class="bi bi-cone-striped"></i></div>
+                    <h5 class="card-title">Training</h5>
+                    <ul class="list-unstyled text-muted small mt-3">
+                        <li><i class="bi bi-check2 me-2"></i>Session Planning</li>
+                        <li><i class="bi bi-check2 me-2"></i>Attendance Tracking</li>
+                        <li><i class="bi bi-check2 me-2"></i>Drill Library</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="text-secondary mb-3">Database Statistics</h5>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Category</th>
+                        <th>Active Records</th>
+                        <th>Last Updated</th>
+                        <th>System Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><i class="bi bi-person-badge me-2 text-primary"></i>Total Members</td>
+                        <td class="fw-bold">142</td>
+                        <td>Today, 10:23 AM</td>
+                        <td><span class="badge bg-success">Operational</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="bi bi-file-earmark-bar-graph me-2 text-success"></i>Assessments</td>
+                        <td class="fw-bold">380</td>
+                        <td>Yesterday</td>
+                        <td><span class="badge bg-success">Operational</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="bi bi-trophy me-2 text-warning"></i>Matches Played</td>
+                        <td class="fw-bold">24</td>
+                        <td>2 days ago</td>
+                        <td><span class="badge bg-success">Operational</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

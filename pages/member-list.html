@@ -1,0 +1,796 @@
+<style>
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+        background-color: #f1f8f5;
+        border-bottom: 1px solid rgba(25, 135, 84, 0.1);
+        font-weight: 600;
+        color: #114232;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        margin-top: 10px;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #114232;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #198754;
+        padding-bottom: 5px;
+        display: inline-block;
+        margin-top: 20px;
+    }
+
+    .dynamic-section {
+        display: none;
+        margin-top: 15px;
+        padding: 20px;
+        background-color: #f8fcf9;
+        border-left: 4px solid #198754;
+        border-radius: 8px;
+    }
+
+    .dynamic-section.active {
+        display: block;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .readonly-box {
+        background-color: #f8f9fa;
+    }
+
+    .pagination .page-link {
+        color: #198754;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #198754;
+        border-color: #198754;
+        color: #fff;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3 border-success border-opacity-25">
+    <div>
+        <h3 class="fw-bold text-dark m-0">
+            <i class="bi bi-people-fill me-2 text-success"></i>Member Administration
+        </h3>
+        <div class="text-muted mt-1 small" id="pageRoleHint"></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white text-success border-success">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" class="form-control border-success" id="searchInput"
+                           placeholder="Search by name, SRU number, email or category...">
+                    <button class="btn btn-success" type="button" onclick="searchMembers()">Search</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>SRU Number</th>
+                    <th>Full Name</th>
+                    <th>Role / Position</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="memberTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <div class="text-muted small" id="paginationInfo"></div>
+            <nav>
+                <ul class="pagination mb-0" id="memberPagination"></ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editMemberModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-success" id="editModalTitle">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Member
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4 bg-white">
+                <form id="editMemberForm">
+                    <input type="hidden" id="editMemberId">
+                    <input type="hidden" id="editOriginalCategory">
+
+                    <div class="section-title">Basic Information</div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label text-success">Category</label>
+                            <select class="form-select form-select-sm border-success fw-bold" id="editCategory"></select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-primary">Playing Position</label>
+                            <select class="form-select form-select-sm border-primary" id="editPosition">
+                                <option value="">-- Please Select Position --</option>
+                                <option value="Prop">Prop</option>
+                                <option value="Hooker">Hooker</option>
+                                <option value="2nd row">2nd row</option>
+                                <option value="Scrum-half">Scrum-half</option>
+                                <option value="Fly-half">Fly-half</option>
+                                <option value="Centre">Centre</option>
+                                <option value="Wing">Wing</option>
+                                <option value="Back row">Back row</option>
+                                <option value="Full-back">Full-back</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3" id="statusGroup">
+                            <label class="form-label text-warning">Account Status</label>
+                            <select class="form-select form-select-sm border-warning" id="editStatus">
+                                <option value="1">Active</option>
+                                <option value="0">Frozen</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">SRU Number</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editSru" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Forename</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editForename" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Surname</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editSurname" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">DOB</label>
+                            <input type="date" class="form-control form-control-sm readonly-box" id="editDob" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control form-control-sm readonly-box" id="editEmail" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Mobile</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editMobile" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Telephone</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editTel" readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editAddress" readonly>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Postcode</label>
+                            <input type="text" class="form-control form-control-sm readonly-box" id="editPostcode" readonly>
+                        </div>
+                    </div>
+
+                    <div id="editJuniorSection" class="dynamic-section">
+                        <div class="fw-bold text-success mb-2 border-bottom pb-1">
+                            <i class="bi bi-shield-check me-2"></i>Junior Details
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-3">
+                                <label class="form-label">Guardian 1 Name</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG1Name" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Relationship</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG1Rel" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Telephone</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG1Tel" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Address</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG1Addr" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-3">
+                                <label class="form-label">Guardian 2 Name</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG2Name" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Relationship</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG2Rel" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Telephone</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG2Tel" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Address</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJG2Addr" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label">Doctor</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJDocName" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Doc Tel</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJDocTel" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Doc Address</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJDocAddr" readonly>
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label">Health Issues</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editJHealth" readonly>
+                            </div>
+                            <div class="col-md-3 mt-4">
+                                <label class="form-label">Consent Signed</label>
+                                <select class="form-select form-select-sm" id="editJConsentSelect">
+                                    <option value="true">Signed</option>
+                                    <option value="false">Not Signed</option>
+                                </select>
+                                <small class="text-muted">Admin only.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="editSeniorSection" class="dynamic-section">
+                        <div class="fw-bold text-primary mb-2 border-bottom pb-1">
+                            <i class="bi bi-person-heart me-2"></i>Senior Details
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Kin Name</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSKinName" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Kin Telephone</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSKinTel" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Doctor</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSDocName" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Doc Tel</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSDocTel" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Doc Address</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSDocAddr" readonly>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Health Issues</label>
+                                <input type="text" class="form-control form-control-sm readonly-box" id="editSHealth" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success px-4" onclick="saveEditMember()">
+                    <i class="bi bi-save me-1"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        window.API_BASE = window.API_BASE || 'http://localhost:8100';
+        window.TOKEN_KEY = window.TOKEN_KEY || 'token';
+
+        let members = [];
+        let memberEditModalInstance = null;
+        let memberPageInitialized = false;
+        let permissionState = {
+            canView: false,
+            isAdmin: false,
+            isCoach: false
+        };
+
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalPages = 1;
+        let totalRecords = 0;
+        let currentKeyword = '';
+
+        function getToken() {
+            return localStorage.getItem(window.TOKEN_KEY)
+                || localStorage.getItem('simply_rugby_token')
+                || sessionStorage.getItem(window.TOKEN_KEY)
+                || sessionStorage.getItem('simply_rugby_token')
+                || '';
+        }
+
+        function authHeaders(xhr) {
+            const token = getToken();
+            if (token) {
+                xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                xhr.setRequestHeader('token', token);
+            }
+        }
+
+        function getErrorMessage(xhr, defaultMsg = 'Operation failed') {
+            if (xhr.responseJSON) return xhr.responseJSON.msg || xhr.responseJSON.message || defaultMsg;
+            if (xhr.responseText) return xhr.responseText;
+            return defaultMsg;
+        }
+
+        function isPlayerCategory(category) {
+            return category === 'Junior Player' || category === 'Senior Player';
+        }
+
+        function toggleSectionsByCategory(category) {
+            const jSection = document.getElementById('editJuniorSection');
+            const sSection = document.getElementById('editSeniorSection');
+
+            if (category === 'Junior Player') {
+                jSection.classList.add('active');
+                sSection.classList.remove('active');
+            } else if (category === 'Senior Player') {
+                sSection.classList.add('active');
+                jSection.classList.remove('active');
+            } else {
+                jSection.classList.remove('active');
+                sSection.classList.remove('active');
+            }
+        }
+
+        function showNoPermission() {
+            const wrapper = document.querySelector('.card');
+            if (wrapper) {
+                wrapper.outerHTML = `
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-shield-lock text-danger" style="font-size: 3rem;"></i>
+                            <h4 class="mt-3 text-danger">Access Denied</h4>
+                            <p class="text-muted mb-0">Only Admin or Coach can access Member Management.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function setPageRoleHint() {
+            const el = document.getElementById('pageRoleHint');
+            if (!el) return;
+
+            if (permissionState.isAdmin) {
+                el.innerHTML = `<i class="bi bi-person-badge me-1 text-success"></i>Admin mode: category + freeze/unfreeze + consent_signed`;
+                return;
+            }
+
+            if (permissionState.isCoach) {
+                el.innerHTML = `<i class="bi bi-person-workspace me-1 text-primary"></i>Coach mode: position only`;
+                return;
+            }
+
+            el.innerText = '';
+        }
+
+        function getAllowedCategories(originalCategory) {
+            if (originalCategory === 'Junior Player') return ['Junior Player', 'Senior Player', 'Non-Player Member'];
+            if (originalCategory === 'Senior Player') return ['Senior Player', 'Coach', 'Chairman', 'Fixture Secretary', 'Non-Player Member'];
+            if (originalCategory === 'Coach') return ['Coach', 'Fixture Secretary', 'Chairman', 'Non-Player Member'];
+            if (originalCategory === 'Fixture Secretary') return ['Fixture Secretary', 'Chairman', 'Coach', 'Non-Player Member'];
+            if (originalCategory === 'Chairman') return ['Chairman', 'Coach', 'Fixture Secretary', 'Non-Player Member'];
+            if (originalCategory === 'Non-Player Member') return ['Non-Player Member'];
+            if (originalCategory === 'Admin') return ['Admin'];
+            return [originalCategory];
+        }
+
+        function fillCategoryOptions(originalCategory, selectedCategory) {
+            const select = document.getElementById('editCategory');
+            const list = getAllowedCategories(originalCategory);
+            select.innerHTML = list.map(item => `<option value="${item}">${item}</option>`).join('');
+            select.value = selectedCategory || originalCategory || '';
+        }
+
+        function applyConsentEditMode(category) {
+            const consentSelect = document.getElementById('editJConsentSelect');
+            if (!consentSelect) return;
+            consentSelect.disabled = !(permissionState.isAdmin && category === 'Junior Player');
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('memberTableBody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No members found.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            data.forEach(m => {
+                const badgeClass = m.category === 'Junior Player'
+                    ? 'bg-success'
+                    : (m.category === 'Senior Player' ? 'bg-primary' : 'bg-secondary');
+
+                const posDisplay = m.position
+                    ? `<br><small class="text-muted"><i class="bi bi-shield-shaded me-1"></i>${m.position}</small>`
+                    : '';
+
+                const consentDisplay = m.category === 'Junior Player'
+                    ? `<br><small class="${m.consentSigned === true ? 'text-success' : 'text-danger'}"><i class="bi bi-file-earmark-check me-1"></i>${m.consentSigned === true ? 'Consent Signed' : 'Consent Not Signed'}</small>`
+                    : '';
+
+                const statusActive = (m.status === 1 || m.status === true || m.status === null);
+                const statusBadge = statusActive
+                    ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>`
+                    : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Frozen</span>`;
+
+                html += `
+                    <tr>
+                        <td>${m.sruNumber || ''}</td>
+                        <td>
+                            <div class="fw-semibold">${m.foreName || ''} ${m.surName || ''}</div>
+                            <small class="text-muted">${m.email || ''}</small>
+                        </td>
+                        <td>
+                            <span class="badge ${badgeClass}">${m.category || ''}</span>
+                            ${posDisplay}
+                            ${consentDisplay}
+                        </td>
+                        <td>
+                            <div>${m.mobilePhone || '-'}</div>
+                            <small class="text-muted">${m.telephone || '-'}</small>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-success" onclick="openEdit('${String(m.id)}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderPagination() {
+            const pagination = document.getElementById('memberPagination');
+            const info = document.getElementById('paginationInfo');
+
+            info.textContent = `Page ${currentPage} / ${totalPages || 1} · Total ${totalRecords} members`;
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="gotoMemberPage(${currentPage - 1}); return false;">Previous</a>
+                </li>
+            `;
+
+            let start = Math.max(1, currentPage - 2);
+            let end = Math.min(totalPages, currentPage + 2);
+
+            for (let i = start; i <= end; i++) {
+                html += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="gotoMemberPage(${i}); return false;">${i}</a>
+                    </li>
+                `;
+            }
+
+            html += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="gotoMemberPage(${currentPage + 1}); return false;">Next</a>
+                </li>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        function loadMembersInternal(pageNum = 1) {
+            $.ajax({
+                url: `${window.API_BASE}/member/getList`,
+                type: 'GET',
+                data: {
+                    pageNum: pageNum,
+                    pageSize: pageSize,
+                    keyword: currentKeyword
+                },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    const pageData = res.data || {};
+                    members = pageData.records || [];
+                    currentPage = Number(pageData.pageNum || 1);
+                    totalPages = Number(pageData.totalPages || 1);
+                    totalRecords = Number(pageData.total || 0);
+
+                    renderTable(members);
+                    renderPagination();
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load member list'));
+                }
+            });
+        }
+
+        function formatDateForInput(value) {
+            if (!value) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+            if (typeof value === 'string' && value.length >= 10) return value.substring(0, 10);
+            return '';
+        }
+
+        function applyEditMode(category) {
+            const editCategory = document.getElementById('editCategory');
+            const editPosition = document.getElementById('editPosition');
+            const statusGroup = document.getElementById('statusGroup');
+
+            toggleSectionsByCategory(category);
+            applyConsentEditMode(category);
+
+            if (permissionState.isAdmin) {
+                editCategory.disabled = false;
+                editPosition.disabled = true;
+                statusGroup.style.display = '';
+            } else if (permissionState.isCoach) {
+                editCategory.disabled = true;
+                editPosition.disabled = !isPlayerCategory(category);
+                statusGroup.style.display = 'none';
+            } else {
+                editCategory.disabled = true;
+                editPosition.disabled = true;
+                statusGroup.style.display = 'none';
+            }
+
+            if (!isPlayerCategory(category)) {
+                editPosition.value = '';
+                editPosition.disabled = true;
+            }
+        }
+
+        window.searchMembers = function () {
+            currentKeyword = (document.getElementById('searchInput').value || '').trim();
+            loadMembersInternal(1);
+        };
+
+        window.gotoMemberPage = function (page) {
+            if (page < 1 || page > totalPages) return;
+            loadMembersInternal(page);
+        };
+
+        window.openEdit = function (id) {
+            $.ajax({
+                url: `${window.API_BASE}/member/getDetail`,
+                type: 'GET',
+                data: { id },
+                beforeSend: authHeaders,
+                success: function (res) {
+                    const m = res.data;
+                    if (!m) {
+                        alert('Member detail not found');
+                        return;
+                    }
+
+                    document.getElementById('editModalTitle').innerHTML =
+                        `<i class="bi bi-pencil-square me-2 text-success"></i>Edit Profile: ${m.foreName || ''} ${m.surName || ''}`;
+
+                    document.getElementById('editMemberId').value = String(m.id || '');
+                    document.getElementById('editOriginalCategory').value = m.category || '';
+
+                    fillCategoryOptions(m.category || '', m.category || '');
+
+                    document.getElementById('editPosition').value = m.position || '';
+                    document.getElementById('editStatus').value = (m.status === 0 || m.status === false) ? '0' : '1';
+                    document.getElementById('editJConsentSelect').value = (m.consentSigned === true) ? 'true' : 'false';
+
+                    document.getElementById('editSru').value = m.sruNumber || '';
+                    document.getElementById('editForename').value = m.foreName || '';
+                    document.getElementById('editSurname').value = m.surName || '';
+                    document.getElementById('editDob').value = formatDateForInput(m.birth);
+                    document.getElementById('editEmail').value = m.email || '';
+                    document.getElementById('editMobile').value = m.mobilePhone || '';
+                    document.getElementById('editTel').value = m.telephone || '';
+                    document.getElementById('editAddress').value = m.address || '';
+                    document.getElementById('editPostcode').value = m.postcode || '';
+
+                    document.getElementById('editJG1Name').value = m.guard1Name || '';
+                    document.getElementById('editJG1Rel').value = m.guard1Relationship || '';
+                    document.getElementById('editJG1Tel').value = m.guard1Telephone || '';
+                    document.getElementById('editJG1Addr').value = m.guard1Address || '';
+
+                    document.getElementById('editJG2Name').value = m.guard2Name || '';
+                    document.getElementById('editJG2Rel').value = m.guard2Relationship || '';
+                    document.getElementById('editJG2Tel').value = m.guard2Telephone || '';
+                    document.getElementById('editJG2Addr').value = m.guard2Address || '';
+
+                    document.getElementById('editJDocName').value = m.doctorName || '';
+                    document.getElementById('editJDocTel').value = m.doctorTelephone || '';
+                    document.getElementById('editJDocAddr').value = m.doctorAddress || '';
+                    document.getElementById('editJHealth').value = m.healthIssue || '';
+
+                    document.getElementById('editSKinName').value = m.kinName || '';
+                    document.getElementById('editSKinTel').value = m.kinTelephone || '';
+                    document.getElementById('editSDocName').value = m.doctorName || '';
+                    document.getElementById('editSDocTel').value = m.doctorTelephone || '';
+                    document.getElementById('editSDocAddr').value = m.doctorAddress || '';
+                    document.getElementById('editSHealth').value = m.healthIssue || '';
+
+                    applyEditMode(m.category || '');
+                    memberEditModalInstance.show();
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to load member detail'));
+                }
+            });
+        };
+
+        window.saveEditMember = function () {
+            const id = document.getElementById('editMemberId').value;
+            const originalCategory = document.getElementById('editOriginalCategory').value;
+            const selectedCategory = document.getElementById('editCategory').value;
+            const selectedPosition = document.getElementById('editPosition').value;
+            const selectedStatus = document.getElementById('editStatus').value;
+            const selectedConsent = document.getElementById('editJConsentSelect').value === 'true';
+
+            if (!id) {
+                alert('Member id missing');
+                return;
+            }
+
+            let payload = { id: id };
+
+            if (permissionState.isAdmin) {
+                payload.category = selectedCategory;
+                payload.status = Number(selectedStatus);
+
+                if (originalCategory === 'Junior Player' &&
+                    !['Junior Player', 'Senior Player', 'Non-Player Member'].includes(selectedCategory)) {
+                    alert('Junior Player can only be changed to Junior Player, Senior Player, or Non-Player Member.');
+                    return;
+                }
+
+                if (originalCategory === 'Senior Player' &&
+                    ['Junior Player', 'Admin'].includes(selectedCategory)) {
+                    alert('Senior Player cannot be changed to Junior Player or Admin.');
+                    return;
+                }
+
+                if (['Coach', 'Chairman', 'Fixture Secretary'].includes(originalCategory) &&
+                    ['Junior Player', 'Senior Player', 'Admin'].includes(selectedCategory)) {
+                    alert(originalCategory + ' cannot be changed to Junior Player, Senior Player, or Admin.');
+                    return;
+                }
+
+                if (originalCategory === 'Junior Player' && selectedCategory === 'Junior Player') {
+                    payload.consentSigned = selectedConsent;
+                }
+            } else if (permissionState.isCoach) {
+                payload.position = selectedPosition;
+
+                if (!isPlayerCategory(originalCategory)) {
+                    alert('Coach can only assign position for Junior Player or Senior Player.');
+                    return;
+                }
+
+                if (!selectedPosition) {
+                    alert('Please select a position.');
+                    return;
+                }
+            } else {
+                alert('No permission');
+                return;
+            }
+
+            $.ajax({
+                url: `${window.API_BASE}/member/update`,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                beforeSend: authHeaders,
+                success: function (res) {
+                    if (res.code === 200 || res.code === 0 || res.success === true) {
+                        alert('Updated successfully!');
+                        memberEditModalInstance.hide();
+                        loadMembersInternal(currentPage);
+                    } else {
+                        alert(res.msg || 'Update failed');
+                    }
+                },
+                error: function (xhr) {
+                    alert(getErrorMessage(xhr, 'Failed to update member'));
+                }
+            });
+        };
+
+        function loadPermissionAndInit() {
+            $.ajax({
+                url: `${window.API_BASE}/member/managementPermission`,
+                type: 'GET',
+                beforeSend: authHeaders,
+                success: function (res) {
+                    const data = res.data || {};
+                    permissionState.canView = !!data.canView;
+                    permissionState.isAdmin = !!data.isAdmin;
+                    permissionState.isCoach = !!data.isCoach;
+
+                    if (!permissionState.canView) {
+                        showNoPermission();
+                        return;
+                    }
+
+                    setPageRoleHint();
+                    loadMembersInternal(1);
+                },
+                error: function () {
+                    showNoPermission();
+                }
+            });
+        }
+
+        window.initMemberListPage = function () {
+            if (!memberEditModalInstance) {
+                memberEditModalInstance = new bootstrap.Modal(document.getElementById('editMemberModal'));
+            }
+
+            if (memberPageInitialized) {
+                loadMembersInternal(currentPage);
+                return;
+            }
+
+            memberPageInitialized = true;
+            loadPermissionAndInit();
+        };
+
+        document.getElementById('editCategory').addEventListener('change', function () {
+            applyEditMode(this.value);
+        });
+
+        $(function () {
+            window.initMemberListPage();
+        });
+    })();
+</script>

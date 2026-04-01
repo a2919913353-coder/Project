@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Scout Association Membership System
+  Well-formed XML Document for Assessment 1
+  This document contains member information from Scout Association membership forms
+-->
+
+<ScoutAssociation>
+    <!-- Member 1: Fred Moonstone -->
+    <Member id="a1">
+        <PersonalDetails>
+            <Name>Fred Moonstone</Name>
+            <Gender>M</Gender>
+            <DateOfBirth>1/1/1998</DateOfBirth>
+            <Religion>Christian</Religion>
+        </PersonalDetails>
+
+        <Address>
+            <AddressLine1>12 Watling Street</AddressLine1>
+            <AddressLine2></AddressLine2>
+            <Town>Belshill</Town>
+            <Postcode>ML2 ABC</Postcode>
+        </Address>
+
+        <ContactNumbers>
+            <Mobile>0780 123456</Mobile>
+            <Home>01698 123456</Home>
+        </ContactNumbers>
+
+        <MembershipInfo>
+            <DateJoined>12/6/2005</DateJoined>
+            <Section>Scout</Section>
+        </MembershipInfo>
+
+        <Badges>
+            <ProgressBadges>
+                <Badge name="Promise Challenge" />
+                <Badge name="Outdoor Challenge" />
+            </ProgressBadges>
+            <ActivityBadges>
+                <Badge name="Emergency Aid" />
+            </ActivityBadges>
+        </Badges>
+    </Member>
+
+    <!-- Member 2: Wilma Moonstone -->
+    <Member id="a2">
+        <PersonalDetails>
+            <Name>Wilma Moonstone</Name>
+            <Gender>F</Gender>
+            <DateOfBirth>1/1/1999</DateOfBirth>
+            <Religion>Christian</Religion>
+        </PersonalDetails>
+
+        <Address>
+            <AddressLine1>12 Watling Street</AddressLine1>
+            <AddressLine2></AddressLine2>
+            <Town>Belshill</Town>
+            <Postcode>ML2 ABC</Postcode>
+        </Address>
+
+        <ContactNumbers>
+            <Mobile>0780 123456</Mobile>
+            <Home>01698 123456</Home>
+        </ContactNumbers>
+
+        <MembershipInfo>
+            <DateJoined>12/6/2006</DateJoined>
+            <Section>Cub</Section>
+        </MembershipInfo>
+
+        <Badges>
+            <ProgressBadges>
+                <Badge name="Promise Challenge" />
+            </ProgressBadges>
+            <ActivityBadges>
+                <Badge name="Emergency Aid" />
+                <Badge name="Information Technology" />
+            </ActivityBadges>
+        </Badges>
+    </Member>
+
+    <!-- Member 3: Barney Debris -->
+    <Member id="a3">
+        <PersonalDetails>
+            <Name>Barney Debris</Name>
+            <Gender>M</Gender>
+            <DateOfBirth>1/1/2002</DateOfBirth>
+            <Religion>Muslim</Religion>
+        </PersonalDetails>
+
+        <Address>
+            <AddressLine1>1 Birmingham Place</AddressLine1>
+            <AddressLine2>The Quarry</AddressLine2>
+            <Town>Birmingham</Town>
+            <Postcode>BB1 123</Postcode>
+        </Address>
+
+        <ContactNumbers>
+            <Mobile>0780 111111</Mobile>
+            <Home>01698 111111</Home>
+            <Work>01234 567899</Work>
+        </ContactNumbers>
+
+        <MembershipInfo>
+            <DateJoined>12/6/2009</DateJoined>
+            <Section>Scout</Section>
+        </MembershipInfo>
+
+        <Badges>
+            <ProgressBadges>
+                <Badge name="Promise Challenge" />
+            </ProgressBadges>
+            <ActivityBadges></ActivityBadges>
+        </Badges>
+    </Member>
+</ScoutAssociation>

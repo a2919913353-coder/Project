@@ -1,0 +1,592 @@
+<style>
+    .list-group-item {
+        transition: all 0.2s ease;
+        border: 8px !important;
+        cursor: pointer;
+    }
+
+    .list-group-item:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    .list-group-item:has(input:checked) {
+        background-color: #e7f1ff !important;
+    }
+
+    .list-group-item:has(input:checked) .fw-medium {
+        color: #0d6ef0 !important;
+    }
+
+    .form-check-input {
+        width: 1.15em;
+        height: 1.15em;
+        cursor: pointer;
+    }
+
+    .custom-list-container::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .custom-list-container::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 10px;
+    }
+</style>
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="bi bi-table me-2 text-primary"></i>User management</h5>
+        <div class="d-flex gap-2">
+            <form class="d-flex" role="search" onsubmit="return false;">
+                <input class="form-control form-control-sm" type="search" placeholder="Search name / email"
+                       aria-label="Search">
+            </form>
+            <button type="addBtn" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#userAddModal">
+                <i class="bi bi-plus-lg me-1"></i> Add User
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-hover table-bordered mb-0 align-middle" id="userTable">
+            <thead class="table-light text-center">
+            <tr>
+                <th scope="col" style="width: 60px;">No.</th>
+                <th scope="col">Avatar</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Condition</th>
+                <th scope="col">Registration date</th>
+                <th scope="col" class="text-center" style="width: 300px;">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <div class="small text-muted">
+            共 <span id="totalCount">200</span> 条记录，当前第 <span>1</span> / <span>20</span> 页
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#">Last page</a></li>
+                <li class="page-item active">
+                    <a class="page-link" href="#">1</a>
+                </li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next page</a></li>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<div class="modal fade" id="userAddModal" tabindex="-1" aria-labelledby="userAddModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="userAddForm">
+                <div class="modal-header">
+                    <h5 class="modal-heder" id="user AddMadalLabel">Add User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="nickname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="role" required>
+                            <option value="Domestic Consumer" selected>Domestic Consumer</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Auditor">Auditor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Condition</label>
+                        <select class="form-select" name="status" required>
+                            <option value="Active" selected>Acitve</option>
+                            <option value="禁用">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="userViewModal" tabindex="-1" aria-labelledby="userViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userViewModalLabel">Check User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Name</dt>
+                    <dd class="col-sm-9" id="viewNickname"></dd>
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9" id="viewEmail"></dd>
+                    <dt class="col-sm-3">Role</dt>
+                    <dd class="col-sm-9" id="viewRole"></dd>
+                    <dt class="col-sm-3">Status</dt>
+                    <dd class="col-sm-9" id="viewStatus"></dd>
+                    <dt class="col-sm-3">Registered Date</dt>
+                    <dd class="col-sm-9" id="viewRegistered"></dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="userEditModal" tabindex="-1" aria-labelledby="userEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="userEditForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userEditModalLabel">Edit user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="userId" id="editUserId">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="nickname" id="editNickname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" id="editEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="role" id="editRole" required>
+                            <option value="Domestic consumer">Domestic consumer</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Auditor">Auditor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status" id="editStatus" required>
+                            <option value="Active" selected>Active</option>
+                            <option value="Delete">Delete</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save edition</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="roleSelectListModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">请选择项目</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                    <div class="form-check">
+                        <input class="form-check-input custom-check" type="checkbox"
+                               id="selectAll">
+                        <label class="form-check-label fw-bold text-secondary"
+                               for="selectAll">全选角色</label>
+                    </div>
+                    <span class="badge bg-light text-dark border-0 fw-normal" id="SelectedCount"
+                          style="font-size: 0.85rem;">
+                        已选择 <span class="text-primary fw-bold">0</span>项
+                    </span>
+                </div>
+
+                <div class="custom-list-container" style="max-height: 350px; overflow-y: auto;">
+                    <div class="list-group list-group-flush gap-1" id="roleListDiv">
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">Cancel
+                </button>
+                <button type="button" class="btn btn-primary"
+                        id="saveRoleSelectBtn">Confirm Select
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(function () {
+        const API = {
+            LIST:   'http://localhost:8000/user/page',   // 对应 Controller @GetMapping("/page")
+            ADD:    'http://localhost:8000/user/add',    // 对应 @PostMapping("/add")
+            UPDATE: 'http://localhost:8000/user/update', // 对应 @PostMapping("/update")
+            DELETE: 'http://localhost:8000/user/delete'  // 对应 @PostMapping("/delete")
+        };
+
+        $.ajaxSetup({ xhrFields: { withCredentials: true }, crossDomain: true });
+
+        let $table = $('#userTable');
+        let currentRow = null;
+        let currentPage = 1;
+        let pages = 5;
+
+        getMenuList(1);
+
+        function getDataList(page) {
+            if (page) currentPage = page;
+
+            // 强制显示添加按钮
+            $('#userAddBtn').show();
+
+            $.ajax({
+                url: API.LIST, // 直接使用写死的地址
+                type: 'GET',
+                headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+                data: { pageNum: currentPage, pageSize: pageSize, keyWords: currentKeyword },
+                success: function (res) {
+                    if (res.code === 200 && res.data) {
+                        buildTable(res.data.records);
+                        renderPagination(res.data);
+                    } else if (res.code === 401) {
+                        window.location.href = "login.html";
+                    } else {
+                        // 方便调试：如果报错显示具体信息
+                        console.error("加载失败:", res.msg);
+                    }
+                },
+                error: function(err) {
+                    console.error("请求失败，请检查后端是否启动:", err);
+                }
+            });
+        }
+
+        $('#searchInput').on('input', function() {
+            currentKeyword = $(this).val();
+            getDataList(1);
+        });
+
+
+        function getUserList() {
+            $.ajax({
+                url: '',
+                type: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token'),
+                },
+                success: function (res) {
+                    // 假设后端返回结构是 { code: 200, data: [...] }
+                    if (res.code === 200 || res.data) {
+                        buildTable(res.data);
+                    }
+                },
+                error: function (err) {
+                    console.error("加载失败", err);
+                }
+            });
+        }
+
+        // ==========================================
+        // Render: 渲染表格
+        // ==========================================
+        function buildTable(data) {
+            let html = "";
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="8" class="text-center py-4">暂无数据 (No Data)</td></tr>';
+                $('tbody').html(html);
+                return;
+            }
+
+            for (let i = 0; i < data.length; i++) {
+                let u = data[i];
+                // 处理状态显示的样式 (Active 绿色, 其他 灰色)
+                let statusBadge = u.status === 'Active'
+                    ? `<span class="badge text-bg-success">Active</span>`
+                    : `<span class="badge text-bg-secondary">${u.status}</span>`;
+
+                // 处理头像，如果没有头像则显示默认图
+                let avatarUrl = u.avatar ? u.avatar : '../image/Kebi.webp'; // 这里请换成你的默认头像路径
+
+                // 将数据绑定到 tr 的 data 属性上，方便后续读取
+                let element = list[i];
+                tableHTML += `
+                <tr data-user-id="${element.id}"
+                    data-nickname="${element.nickname}"
+                    data-email="${element.email}"
+                    data-password="${element.password}"
+                    data-status="${element.status}"
+                    data-avatar="${avatarUrl}"
+                    data-registered="${element.createDate}">
+
+                    <th scope="row">${i + 1}</th>
+                    <td>
+                        <img src="${element.avatar}" class="rounded-circle"
+                         style="width: 3rem; height: 3rem; object-fit: cover;" alt="avatar">
+                    </td>
+                    <td>${element.nickname}</td>
+                    <td>${element.email}</td>
+                    <td><span class="badge ${element.status == 1 ? 'text-bg-success':''}"></span></td>
+                    <td>${element.createDate.substring(0, 10)}</td>
+                    <td class="text-center">
+                    <td class="text-center"><span class="badge text-bg-info">${element.role}</span></td>
+                    <td class="text-center">${statusBadge}</td>
+                    <td class="text-center">${element.createTime || u.registered || '-'}</td>
+                    <td class="text-center">
+                        <button class="button" class="btn btn-link btn-sm text-primary p-0 mx-1 btn-view">
+                        <i class="bi bi-eye-fill"></i>View</button>
+                        <button class="button" class="btn btn-link btn-link text-info p-0 mx-1 btn-role">
+                        <i class="bi bi-binoculars"></i>Role</button>
+                        <button class="btn btn-sm btn-link text-dark p-0 mx-1 btn-edit">
+                        <i class="bi bi-pencil-square"></i>Edit</button>
+                        <button class="btn btn-sm btn-link ${element.status == 1 ? 'text-success' : 'text-danger'} p-0 mx-1 btn-delete">
+                        <i class="bi ${element.status == 1 ? 'bi-toggle-on' : 'bi-toggle-off'}"></i> ${element.status == 1 ? 'Disabled' : 'Enabled'}</button>
+                    </td>
+                </tr>`;
+            }
+            $('tbody').html(tableHTML);
+        }
+
+        function createRoleSelectList(list) {
+            let roleSelectHTML = '';
+            for (let i = 0; i < list.length; i++) {
+                let element = list[i];
+                roleSelectHTML += `<label class="list-group-item rounded-3 border-0 d-flex
+                                        align-items-center px-3 py-2 mb-1">
+                                        <input class="form-check-input me-3" type="checkbox"
+                                                value="${element.id}" name="listItems"
+                                                ${element.isChecked === 1 ? 'checked' : ''}>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-medium">${element.viewName}</div>
+                                        </div>
+                                    </label>`;
+            }
+            $('#roleListDiv').html(roleSelectHTML);
+        }
+
+        function initRoleSelection() {
+            const $modal = $('#roleSelectListModal');
+            $modal.on('change', '#selectAll', function () {
+                const isChecked = $(this).prop('checked');
+                $modal.find('input[name="listItems"]').prop('checked', isChecked);
+                updateUIState();
+            });
+            $modal.on('change', 'input[name="listItems"]', function () {
+                updateUIState();
+            });
+        }
+
+        function updateUIState() {
+            const $modal = $('#roleSelectListModal');
+            const $selectAll = $modal.find('#selectAll');
+            const $checkboxes = $modal.find('input[name="listItems"]');
+            const $checkedBoxes = $modal.find('input[name="listItems"]:checked');
+            const $countSpan = $('#selectedCount span');
+
+            $countSpan.text($checkedBoxes.length);
+
+            if ($checkboxes.length > 0) {
+                const isAllChecked = $checkboxes.length === $checkedBoxes.length;
+                const isNoneChecked = $checkedBoxes.length === 0;
+
+                $selectAll.prop('checked', isAllChecked);
+                $selectAll[0].indeterminate = !isAllChecked && !isNoneChecked;
+            }
+        }
+
+        function getSelectedRoleIds() {
+            const $checkedBoxes = $('#roleSelectListModal')
+                .find('input[name="listItems"]:checked');
+            return $checkedBoxes.map(function () {
+                return $(this).val();
+            }).get();
+        }
+
+
+        $table.on('click', '.btn-view, .btn-edit, .btn-delete, .btn-role', function (e) {
+            e.preventDefault();
+            let $btn = $(this);
+            currentRow = $btn.closest('tr');
+
+            // 从 tr 的 data 属性中解析数据
+            let userData = {
+                id: currentRow.data('userId'),
+                nickname: currentRow.data('nickname'),
+                email: currentRow.data('email'),
+                role: currentRow.data('role'),
+                status: currentRow.data('status'),
+                registered: currentRow.data('registered')
+            };
+
+            // 1. 查看详情
+            if ($btn.hasClass('btn-view')) {
+                $('#viewNickname').text(userData.nickname);
+                $('#viewEmail').text(userData.email);
+                $('#viewRole').text(userData.role);
+                $('#viewStatus').text(userData.status);
+                $('#viewRegistered').text(userData.registered);
+
+                new bootstrap.Modal($('#userViewModal')[0]).show();
+            }
+
+            // 2. 编辑用户
+            if ($btn.hasClass('btn-edit')) {
+                // 填充表单
+                $('#editUserId').val(userData.id); // 这一步很重要，后端需要ID来更新
+                $('#editNickname').val(userData.nickname);
+                $('#editEmail').val(userData.email);
+                $('#editRole').val(userData.role);
+                $('#editStatus').val(userData.status);
+
+                new bootstrap.Modal($('#userEditModal')[0]).show();
+            }
+
+            // 3. 删除用户
+            if ($btn.hasClass('btn-delete')) {
+                $('#deleteNickname').text(userData.nickname);
+                new bootstrap.Modal($("#userDeleteModal")[0]).show();
+            }
+        });
+
+        if ($btn.hasClass('btn-role')) {
+            $.ajax({
+                url: 'http://localhost:8000/role/getRoleListByUserId',
+                type: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + localStorage.getItem('token'),
+                },
+                data: {
+                    userId: userData.id,
+                },
+                success: function (res) {
+                    createRoleSelectList(res.data);
+                    initRoleSelection();
+                    updateUIState();
+                },
+                error: function (err) {
+                }
+            });
+
+            let selectRoleModal = new boostrap.Modal($('#roleSelectListModal')[0]);
+            selectRoleModal.show();
+        }
+
+        // ==========================================
+        // Action: 提交表单 (新增)
+        // ==========================================
+        $('#userAddForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize(); // 自动获取所有带有 name 的 input 值
+
+            $.ajax({
+                url: API_BASE + '/add',
+                type: 'POST',
+                headers: {Authorization: 'Bearer ' + localStorage.getItem('token')},
+                data: formData,
+                success: function (res) {
+                    if (res.code === 200) {
+                        getUserList(); // 刷新列表
+                        bootstrap.Modal.getInstance($('#userAddModal')[0]).hide();
+                        $('#userAddForm')[0].reset(); // 重置表单
+                    } else {
+                        alert('Add failed: ' + res.message);
+                    }
+                }
+            });
+        });
+
+        // ==========================================
+        // Action: 提交表单 (编辑)
+        // ==========================================
+        $('#userEditForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize(); // 会包含 hidden 的 id 和其他字段
+
+            $.ajax({
+                url: API_BASE + '/update',
+                type: 'POST',
+                headers: {Authorization: 'Bearer ' + localStorage.getItem('token')},
+                data: formData,
+                success: function (res) {
+                    if (res.code === 200) {
+                        getUserList(); // 刷新列表
+                        bootstrap.Modal.getInstance($('#userEditModal')[0]).hide();
+                    } else {
+                        alert('Update failed: ' + res.message);
+                    }
+                }
+            });
+        });
+
+        // ==========================================
+        // Action: 确认删除
+        // ==========================================
+        $('#confirmDeleteBtn').on('click', function (e) {
+            if (!currentRow) return;
+            let userId = currentRow.data('userId');
+
+            $.ajax({
+                url: API_BASE + '/delete',
+                type: 'POST',
+                headers: {Authorization: 'Bearer ' + localStorage.getItem('token')},
+                data: {id: userId},
+                success: function (res) {
+                    if (res.code === 200) {
+                        getUserList(); // 刷新列表
+                        bootstrap.Modal.getInstance($('#userDeleteModal')[0]).hide();
+                    } else {
+                        alert('Delete failed: ' + res.message);
+                    }
+                }
+            });
+        });
+    });
+
+    $('#saveRoleSelectBtn').on('click', function () {
+        let ids = getSelectedRoleIds();
+        $.ajax({
+            url: 'http://localhost:8000/role/updateRoleUserId',
+            type: 'POST',
+            headers: {
+                Authorization: 'Bearer ' + localStorage.getItem('token')
+            },
+            data: {
+                roleIds: ids,
+                userId: currentRow.data('userId'),
+            },
+            success: function (res) {
+            },
+            error: function (err) {
+
+            }
+        });
+        let roleSelectListModal = boostrap.Modal.getInstance($('#roleSelectListModal')[0]);
+        roleSelectListModal && roleSelectListModal.hide();
+    });
+
+
+</script>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Junior Player Profile (Green Theme)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Define global color variables for the green theme */
+        :root {
+            --sidebar-width: 250px;
+            --topbar-height: 60px;
+            --primary-bg: #eaf4f0;      /* Light mint green background */
+            --sidebar-bg: #114232;      /* Deep dark green sidebar */
+            --sidebar-hover: #1a5c46;   /* Slightly lighter green for hover */
+            --theme-green: #198754;     /* Bootstrap success green for accents */
+            --card-header-bg: #f1f8f5;  /* Very subtle green tint for card headers */
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--sidebar-bg);
+            color: #fff;
+            z-index: 1000;
+            transition: all 0.3s;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            background-color: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item-custom {
+            padding: 12px 20px;
+            color: #a3cfbb; /* Pale green text for sidebar items */
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item-custom:hover, .nav-item-custom.active {
+            background-color: var(--sidebar-hover);
+            color: #fff;
+            border-left-color: #75b798; /* Light green left border indicator */
+        }
+
+        /* Main Content Styles */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            height: var(--topbar-height);
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 30px;
+        }
+
+        /* Card Styles */
+        .custom-card {
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #d1e7dd; /* Light green border */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .custom-card-header {
+            background-color: var(--card-header-bg);
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1e7dd;
+            font-weight: 600;
+            color: #2b5441; /* Darker green text for headers */
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .custom-card-body {
+            padding: 25px;
+        }
+
+        /* Form Inputs */
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+        }
+
+        .form-control:read-only, .form-select:disabled {
+            background-color: #e9ecef;
+            opacity: 1;
+        }
+
+        .editable-field:focus {
+            border-color: var(--theme-green);
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-shield-shaded me-2" style="color: #75b798;"></i> Simply Rugby
+    </div>
+    <div class="mt-3">
+        <a href="#" class="nav-item-custom"><i class="bi bi-house-door"></i> Home</a>
+        <a href="#" class="nav-item-custom active"><i class="bi bi-person-lines-fill"></i> Player Profile</a>
+        <a href="#" class="nav-item-custom"><i class="bi bi-calendar-check"></i> Training Session</a>
+        <a href="#" class="nav-item-custom"><i class="bi bi-trophy"></i> My Game</a>
+        <a href="#" class="nav-item-custom"><i class="bi bi-bell"></i> My Notifications</a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+
+    <header class="top-navbar">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0 text-dark fw-bold">Player Profile</h5>
+        </div>
+        <div class="d-flex align-items-center gap-4">
+            <span class="text-muted"><i class="bi bi-person-circle me-1"></i> Welcome, <strong id="topNavName">Loading...</strong></span>
+            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</button>
+        </div>
+    </header>
+
+    <div class="content-area">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0" style="color: #114232;">My Profile</h3>
+            <button id="editBtn" class="btn btn-success" onclick="toggleEditMode()">
+                <i class="bi bi-pencil-square me-1"></i> Edit Profile
+            </button>
+        </div>
+
+        <form id="profileForm">
+
+            <div class="custom-card">
+                <div class="custom-card-header">
+                    <i class="bi bi-person text-success"></i> Personal & Rugby Information
+                </div>
+                <div class="custom-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="fullName" class="form-control editable-field" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">SRU Number</label>
+                            <input type="text" id="sruNumber" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" id="dob" class="form-control editable-field" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Age Category</label>
+                            <input type="text" id="ageCategory" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select id="gender" class="form-select editable-field" disabled>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-success">Playing Position</label>
+                            <input type="text" id="position" class="form-control editable-field border-success" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-card">
+                <div class="custom-card-header">
+                    <i class="bi bi-telephone text-success"></i> Contact Details
+                </div>
+                <div class="custom-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" id="phone" class="form-control editable-field" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" id="email" class="form-control editable-field" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <input type="text" id="address" class="form-control editable-field" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-card border-warning">
+                <div class="custom-card-header bg-warning bg-opacity-10 text-dark">
+                    <i class="bi bi-people-fill text-warning"></i> Guardian / Emergency Contacts (Required for U18)
+                </div>
+                <div class="custom-card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6 border-end">
+                            <h6 class="fw-bold mb-3 text-secondary">Primary Guardian (Guardian 1)</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="g1Name" class="form-control editable-field" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Relationship</label>
+                                <input type="text" id="g1Relation" class="form-control editable-field" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contact Number</label>
+                                <input type="text" id="g1Phone" class="form-control editable-field" readonly>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3 text-secondary">Secondary Guardian (Guardian 2)</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="g2Name" class="form-control editable-field" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Relationship</label>
+                                <input type="text" id="g2Relation" class="form-control editable-field" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contact Number</label>
+                                <input type="text" id="g2Phone" class="form-control editable-field" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-card border-danger">
+                <div class="custom-card-header bg-danger bg-opacity-10 text-dark">
+                    <i class="bi bi-heart-pulse-fill text-danger"></i> Medical Details & Health Record
+                </div>
+                <div class="custom-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Doctor Name</label>
+                            <input type="text" id="docName" class="form-control editable-field" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Surgery/Clinic Phone</label>
+                            <input type="text" id="docPhone" class="form-control editable-field" readonly>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <label class="form-label text-danger fw-bold">Health Notes & Injury Record</label>
+                            <p class="small text-muted mb-2">Update this section immediately if there are any changes to the player's health status, new injuries, or recovery progress.</p>
+                            <textarea id="healthNotes" class="form-control editable-field" rows="5" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // 1. Simulating Data from Backend (JSON format)
+    // You can later replace this with data fetched via AJAX
+    let playerData = {
+        fullName: "Tom Holland",
+        sruNumber: "SRU-2571220",
+        dob: "2009-06-01",
+        ageCategory: "Under 18 (Junior)",
+        gender: "Male",
+        position: "Fly-half",
+        phone: "07700 123456",
+        email: "tom.holland@email.com",
+        address: "123 Spidey Street, Queens, NY 11375",
+        g1Name: "Dominic Holland",
+        g1Relation: "Father",
+        g1Phone: "07700 900111",
+        g2Name: "Nikki Holland",
+        g2Relation: "Mother",
+        g2Phone: "07700 900222",
+        docName: "Dr. Stephen Strange",
+        docPhone: "0131 555 0999",
+        healthNotes: "[2024-01-10] Routine check-up, cleared for all activities.\n[2024-03-15] Slight strain on right hamstring during practice. Resting for 1 week."
+    };
+
+    // 2. Load Data into Form Fields on Page Load
+    function loadPlayerData() {
+        document.getElementById('topNavName').innerText = playerData.fullName;
+
+        document.getElementById('fullName').value = playerData.fullName;
+        document.getElementById('sruNumber').value = playerData.sruNumber;
+        document.getElementById('dob').value = playerData.dob;
+        document.getElementById('ageCategory').value = playerData.ageCategory;
+        document.getElementById('gender').value = playerData.gender;
+        document.getElementById('position').value = playerData.position;
+
+        document.getElementById('phone').value = playerData.phone;
+        document.getElementById('email').value = playerData.email;
+        document.getElementById('address').value = playerData.address;
+
+        document.getElementById('g1Name').value = playerData.g1Name;
+        document.getElementById('g1Relation').value = playerData.g1Relation;
+        document.getElementById('g1Phone').value = playerData.g1Phone;
+
+        document.getElementById('g2Name').value = playerData.g2Name;
+        document.getElementById('g2Relation').value = playerData.g2Relation;
+        document.getElementById('g2Phone').value = playerData.g2Phone;
+
+        document.getElementById('docName').value = playerData.docName;
+        document.getElementById('docPhone').value = playerData.docPhone;
+        document.getElementById('healthNotes').value = playerData.healthNotes;
+    }
+
+    // 3. Save Updated Data back to Object
+    function savePlayerData() {
+        playerData.fullName = document.getElementById('fullName').value;
+        playerData.dob = document.getElementById('dob').value;
+        playerData.gender = document.getElementById('gender').value;
+        playerData.position = document.getElementById('position').value;
+
+        playerData.phone = document.getElementById('phone').value;
+        playerData.email = document.getElementById('email').value;
+        playerData.address = document.getElementById('address').value;
+
+        playerData.g1Name = document.getElementById('g1Name').value;
+        playerData.g1Relation = document.getElementById('g1Relation').value;
+        playerData.g1Phone = document.getElementById('g1Phone').value;
+
+        playerData.g2Name = document.getElementById('g2Name').value;
+        playerData.g2Relation = document.getElementById('g2Relation').value;
+        playerData.g2Phone = document.getElementById('g2Phone').value;
+
+        playerData.docName = document.getElementById('docName').value;
+        playerData.docPhone = document.getElementById('docPhone').value;
+        playerData.healthNotes = document.getElementById('healthNotes').value;
+
+        // Update Header Name
+        document.getElementById('topNavName').innerText = playerData.fullName;
+
+        // Log to console for verification
+        console.log("Updated Player Data:", playerData);
+    }
+
+    // 4. Edit/Save Toggle Logic
+    let isEditing = false;
+    function toggleEditMode() {
+        const editBtn = document.getElementById('editBtn');
+        const editableFields = document.querySelectorAll('.editable-field');
+
+        if (!isEditing) {
+            // Enter Edit Mode
+            isEditing = true;
+            editableFields.forEach(field => {
+                if(field.tagName === 'SELECT') field.removeAttribute('disabled');
+                else field.removeAttribute('readonly');
+            });
+            editBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save Changes';
+            // Switched to primary blue to make the save action stand out against the green theme
+            editBtn.classList.replace('btn-success', 'btn-primary');
+        } else {
+            // Enter Save Mode
+            isEditing = false;
+
+            // Call save function
+            savePlayerData();
+
+            editableFields.forEach(field => {
+                if(field.tagName === 'SELECT') field.setAttribute('disabled', 'true');
+                else field.setAttribute('readonly', 'true');
+            });
+            editBtn.innerHTML = '<i class="bi bi-pencil-square me-1"></i> Edit Profile';
+            editBtn.classList.replace('btn-primary', 'btn-success');
+
+            alert('Profile details updated successfully!');
+        }
+    }
+
+    // Initialize Page
+    window.onload = function() {
+        loadPlayerData();
+    };
+</script>
+</body>
+</html>
